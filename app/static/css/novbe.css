@@ -1,0 +1,149 @@
+/* E2 · Növbə ekranları (T5)
+   Rənglər, düymələr, çiplər, cədvəl və seçim düymələri main.css-dədir (C7).
+   Burada yalnız EK03-A, EK03-B və EK04 eskizlərinin düzülüşü var. */
+
+/* ---------- Başlıq: ad, növbə məlumatı, bölmə tabları ---------- */
+.nv-ust { display: flex; flex-direction: column; gap: 6px; }
+.nv-basliq { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.nv-basliq h1 { font-size: 24px; }
+.nv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.planset .nv-meta { font-size: 15px; }
+.nv-tablar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--xett); }
+
+/* Növbə ardıcıllığı: əvvəlki → cari → növbəti (EK03-A), verir → alır (EK04) */
+.nv-ard { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nv-ard-evvel, .nv-ard-cari, .nv-ard-sonra, .nv-ard-alir { padding: 5px 10px; border-radius: 8px; }
+.nv-ard-evvel { background: var(--boz-fon); color: var(--boz-metn); }
+.nv-ard-cari { background: var(--tund); color: #fff; font-weight: 600; }
+.nv-ard-cari b { font-weight: 700; }
+.nv-ard-sonra { padding: 4px 10px; border: 1px dashed var(--sahe-xett); color: var(--zeif); }
+.nv-ard-alir { padding: 4px 10px; border: 1px solid var(--tund); }
+.nv-ox { color: var(--zeif); }
+
+/* ---------- Ekranın gövdəsi ---------- */
+.nv { display: flex; flex-direction: column; gap: 16px; }
+
+.nv-iki { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.nv-iki > * { min-width: 0; }
+.nv-sol { flex: 0 0 300px; }           /* EK03-B: post siyahısı */
+.nv-sol-genis { flex: 0 1 560px; }     /* EK03-A: əvvəlki növbənin təhvili */
+.nv-form { flex: 0 1 700px; }          /* EK04: təhvil forması */
+.nv-esas { flex: 1 1 460px; }
+.nv-sag { flex: 1 1 320px; }
+@media (max-width: 960px) {
+  .nv-sol, .nv-sol-genis, .nv-form, .nv-esas, .nv-sag { flex: 1 1 100%; }
+}
+
+.nv-arali { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.nv-cut { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.nv-cut-genis { gap: 16px 28px; align-items: flex-start; }
+.nv-sira { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nv-blok { gap: 6px; }
+.nv-bos { max-width: 760px; }
+.nv-uca { margin-left: auto; }
+.nv-genis { flex: 1 1 auto; min-width: 0; }
+.nv-nomre { flex: none; min-width: 40px; }
+.nv-qeyd-metn { white-space: pre-wrap; }
+
+.nv-setir-qutu {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border: 1px solid #e3dfd7; border-radius: 8px; color: var(--metn); text-decoration: none;
+}
+a.nv-setir-qutu:hover { border-color: var(--esas); }
+
+/* Allergen xəbərdarlığı və “Baxılmalı” bloku (eskizdəki açıq narıncı qutular) */
+.nv-xeberdar { padding: 8px 10px; border: 1px solid #f0cfae; border-radius: 8px; background: #fff4ea; }
+.nv-baxilmali, .nv-tesdiq {
+  gap: 8px; padding: 10px 12px; border: 1px solid #f0cfae; border-radius: 8px; background: #fff7ec;
+}
+.nv-baxilmali-setir { gap: 6px; }
+.nv-baxilmali-setir + .nv-baxilmali-setir { padding-top: 8px; border-top: 1px solid #f0cfae; }
+.nv-baxildi { gap: 6px; }
+
+/* ---------- EK03-B · Post seçimi ---------- */
+.nv-postlar { gap: 6px; }
+a.post { color: var(--metn); text-decoration: none; }
+a.post:hover { border-color: var(--esas); color: var(--metn); }
+a.post.on, a.post.on:hover { color: #fff; }
+.nv-post-alt { font-size: 13px; font-weight: 400; color: var(--zeif); }
+.post.on .nv-post-alt { color: var(--basliq-link); }
+.post[aria-disabled="true"] { cursor: not-allowed; opacity: .6; }
+
+/* ---------- EK03-B · Çeklist ---------- */
+.nv-cek { flex: 1 1 520px; display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; }
+.nv-cek .ci { padding: 4px 0; }
+.nv-no { flex: none; width: 22px; color: var(--zeif); }
+.nv-bend { flex: 1 1 auto; }
+.nv-yn { display: inline-flex; flex: none; gap: 6px; }
+.inp.nv-reqem { width: 110px; min-height: 44px; font-weight: 600; text-align: right; }
+.nv-vahid { flex: none; width: 44px; }
+.nv-kilid { display: inline-flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nv-kilid-qeyd { padding: 0 0 8px 34px; border-bottom: 1px solid var(--xett-acig); color: var(--zeif); font-size: 13px; }
+.nv-nasazliq-kecid { padding: 2px 0 8px 34px; font-size: 14px; font-weight: 600; }
+
+.nv-yox { display: flex; flex-direction: column; gap: 6px; padding: 0 0 10px 34px; border-bottom: 1px solid var(--xett-acig); }
+.nv-yox-etiket { font-size: 13px; font-weight: 600; color: var(--qirmizi); }
+.nv-yox textarea.inp { min-height: 48px; }
+.nv-yox textarea.inp[aria-invalid="true"] { border-width: 2px; }
+.nv-sayac { font-size: 12px; font-weight: 600; color: var(--qirmizi); }
+.nv-tedbirler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nv-ipucu { font-size: 13px; line-height: 1.3; color: var(--zeif); }
+.nv-ipucu:empty { display: none; }
+
+/* Alt zolaq: sayğac və “Postu qəbul etdim” planşetdə həmişə görünür */
+.nv-alt {
+  position: sticky; bottom: 0; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 8px -18px -14px; padding: 12px 18px;
+  border-top: 1px solid var(--xett); border-radius: 0 0 10px 10px; background: var(--kart);
+}
+.nv-alt-sol { gap: 2px; }
+.nv-say { font-size: 15px; }
+.nv-say b { font-variant-numeric: tabular-nums; }
+.nv-sebeb { color: var(--qirmizi); }
+.nv-sebeb:empty { display: none; }
+.nv-yox-say { color: var(--narinci-metn); font-weight: 600; }
+
+/* ---------- EK03-A · Növbə paneli ---------- */
+.nv-panel .t td { vertical-align: top; }
+.nv-post-link { color: var(--metn); text-decoration: none; }
+.nv-post-link:hover { color: var(--esas); text-decoration: underline; }
+.nv-yox-qisa + .nv-yox-qisa { margin-top: 6px; }
+
+/* ---------- EK04 · Təhvil ---------- */
+.nv-form fieldset { margin: 0; padding: 0; border: 0; }
+.nv-form legend { margin-bottom: 6px; padding: 0; }
+.nv-istehsal { display: flex; flex-wrap: wrap; gap: 8px; }
+.nv-istehsal label { display: flex; flex-direction: column; gap: 4px; color: #55534e; font-size: 12px; font-weight: 600; }
+.nv-istehsal .inp { width: 110px; }
+.nv-son-mehsul { gap: 6px; }
+.nv-seg { display: inline-flex; align-self: flex-start; }
+.nv-seg[aria-invalid="true"] { border-radius: 8px; outline: 2px solid var(--qirmizi); outline-offset: 2px; }
+.nv-dayanmalar { gap: 0; }
+/* Dayanma sətri: yuxarıda səbəb, altında başlama, bitmə və müddət */
+.nv-dayanma {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  grid-template-areas: "nov sebeb sebeb sebeb sil" ". bas son muddet .";
+  align-items: end; gap: 6px 8px; padding: 8px 0; border-bottom: 1px solid var(--xett-acig);
+}
+.nv-dayanma > .chip { grid-area: nov; align-self: center; }
+.nv-dayanma > .nv-d-sebeb { grid-area: sebeb; }
+.nv-dayanma > .nv-d-bas { grid-area: bas; }
+.nv-dayanma > .nv-d-son { grid-area: son; }
+.nv-dayanma > .nv-muddet { grid-area: muddet; min-width: 64px; padding-bottom: 10px; }
+.nv-dayanma > .btn { grid-area: sil; align-self: center; }
+.nv-d-bas, .nv-d-son { display: flex; flex-direction: column; gap: 2px; }
+.nv-muddet, .nv-vaxt { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.nv-xulase-setir { display: flex; justify-content: space-between; gap: 12px; }
+
+/* ---------- Tarixçə ---------- */
+.nv-tarixce tbody tr:hover { background: #faf8f4; }
+
+/* ---------- F3 · AI xülasə (EK04, seçimli) ---------- */
+.nv-ai-ic { gap: 10px; }
+.nv-ai-bendler { display: flex; flex-direction: column; gap: 12px; margin: 0; padding-left: 20px; }
+.nv-ai-bend { gap: 6px; }
+.nv-ai-menbeler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nv-ai-menbeler .btn.s { margin-left: auto; }
+.nv-ai-menbe { text-decoration: none; }
+.nv-ai-menbe:hover { color: var(--esas); box-shadow: inset 0 0 0 1px var(--esas); }

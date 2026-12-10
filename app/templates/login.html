@@ -1,0 +1,54 @@
+{#- C7 · Giriş səhifəsi (EK01). Görünüş T5-dən, giriş məntiqi D4-dən (T4).
+    Forma eyni ünvana POST edir: sahələr "login" və "parol".
+    Xəta olanda:  render_template("login.html", xeta=True, login=daxil_edilen_login)
+    Mesaj həmişə ümumidir: hansı sahənin səhv olduğu deyilmir (deaktiv hesab üçün də). -#}
+{% extends "base.html" %}
+
+{% block title %}Giriş · {{ super() }}{% endblock %}
+{% block body_class %}giris-sehifesi{% endblock %}
+{% block header %}{% endblock %}
+{% block bildirisler %}{% endblock %}
+
+{% block content %}
+<div class="giris">
+  <form class="card giris-kart" method="post" novalidate>
+    <div class="giris-basliq">
+      <span class="logo logo--boyuk" aria-hidden="true">ŞZ</span>
+      <div>
+        <h1>Şokolad zavodu</h1>
+        <p class="mut">Növbə, nasazlıq və anbar platforması</p>
+      </div>
+    </div>
+
+    {% include "_bildirisler.html" %}
+
+    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+
+    <div>
+      <label class="lbl" for="login">Login</label>
+      <input class="inp" id="login" name="login" value="{{ login|default('', true) }}" placeholder="məs. elvin.h"
+             autocomplete="username" autocapitalize="none" spellcheck="false" required
+             {%- if not login %} autofocus{% endif %}
+             {%- if xeta %} aria-invalid="true" aria-describedby="giris-xeta"{% endif %}>
+    </div>
+
+    <div>
+      <label class="lbl" for="parol">Parol</label>
+      <input class="inp" id="parol" name="parol" type="password" placeholder="Parol"
+             autocomplete="current-password" required
+             {%- if login %} autofocus{% endif %}
+             {%- if xeta %} aria-invalid="true" aria-describedby="giris-xeta"{% endif %}>
+    </div>
+
+    {% if xeta %}
+    <div class="bildiris bildiris--xeta" id="giris-xeta" role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span>Login və ya parol səhvdir.</span>
+    </div>
+    {% endif %}
+
+    <button class="btn p lg genis" type="submit">Daxil ol</button>
+    <p class="sm mut merkez">Parolu unutmusunuz? Sistem administratoruna müraciət edin.</p>
+  </form>
+</div>
+{% endblock %}

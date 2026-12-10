@@ -1,0 +1,246 @@
+openapi: 3.0.3
+info:
+  title: Chocolate Factory · F2 Qayda əsaslı xəbərdarlıqlar
+  version: 1.0.0
+  description: |
+    F2 qayda əsaslı xəbərdarlıq modulunun backend API-si.
+
+    Yalnız GET /api/alerts endpointi var. Read-only, heç bir DB dəyişikliyi.
+    Xəbərdarlıqlar hər sorğuda dinamik hesablanır:
+
+    1. repeating_fault — eyni qurğuda window_days ərzində min_count+ nasazlıq.
+    2. low_stock — stock_balances-də qaliq < min_qaliq.
+    3. overdue_handover — planlı bitmədən grace_minutes sonra gecikən aktiv növbə.
+
+    Konfiqurasiya hədləri config/alerts.json faylında saxlanır və
+    qrup tərəfindən hələ yazılı şəkildə təsdiqlənməyib (status: proposed).
+
+    Autentifikasiya Flask-Login sessiyası ilə aparılır. Cookie auth tələb olunur.
+servers:
+  - url: /
+tags:
+  - name: Alerts
+    description: Qayda əsaslı xəbərdarlıqlar (F2)
+security:
+  - cookieAuth: []
+paths:
+  /api/alerts:
+    get:
+      tags: [Alerts]
+      operationId: getAlerts
+      summary: Aktiv xəbərdarlıqların siyahısı
+      description: |
+        Rol səlahiyyətinə görə filtirləşdirilmiş aktiv xəbərdarlıkları qaytarıar.
+        Hər sorğuda xəbərdarlıqlar dinamik yenidən hesablanır.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Xəbərdarlıqlar uğurla qaytarıldı.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Xəbərdarlıqlar qaytarıldı.
+                  data:
+                    type: object
+                    properties:
+                      alerts:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Alert'
+                      summary:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                            example: 3
+                          by_type:
+                            type: object
+                            properties:
+                              repeating_fault:
+                                type: integer
+                                example: 1
+                              low_stock:
+                                type: integer
+                                example: 1
+                              overdue_handover:
+                                type: integer
+                                example: 1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+  responses:
+    Unauthorized:
+      description: Autentifikasiya tələb olunur.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    example: Autentifikasiya tələb olunur.
+    Forbidden:
+      description: Səlahiyyət yoxdur.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: FORBIDDEN
+                  message:
+                    type: string
+                    example: Bu endpoint üçün səlahiyyət yoxdur.
+    ServerError:
+      description: Server xətası.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: CONFIG_ERROR
+                  message:
+                    type: string
+                    example: Xəbərdarlıq konfiqurasiyası düzgün deyil.
+  schemas:
+    Alert:
+      type: object
+      required:
+        - alert_key
+        - type
+        - severity
+        - title
+        - message
+        - entity_type
+        - entity_id
+        - entity_name
+        - current_value
+        - threshold
+        - checked_at
+        - source
+        - links
+      properties:
+        alert_key:
+          type: string
+          example: repeating_fault:Z05-KON-01
+        type:
+          type: string
+          enum: [repeating_fault, low_stock, overdue_handover]
+          example: repeating_fault
+        severity:
+          type: string
+          enum: [high, medium]
+          example: high
+        title:
+          type: string
+          example: Təkrarlanan nasazlıq
+        message:
+          type: string
+          example: Z05-KON-01 qurğusunda son 7 gündə 3 nasazlıq qeyd edilmişdir.
+        entity_type:
+          type: string
+          enum: [equipment, spare_part, shift]
+          example: equipment
+        entity_id:
+          type: string
+          example: Z05-KON-01
+        entity_name:
+          type: string
+          example: Konş
+        current_value:
+          type: integer
+          example: 3
+        threshold:
+          type: integer
+          example: 3
+        checked_at:
+          type: string
+          format: date-time
+          example: "2026-12-10T12:00:00+04:00"
+        source:
+          type: object
+          properties:
+            rule:
+              type: string
+              example: repeating_fault
+            window_days:
+              type: integer
+              example: 7
+            fault_ids:
+              type: array
+              items:
+                type: integer
+              example: [12, 15, 18]
+            latest_fault_at:
+              type: string
+              format: date-time
+            view:
+              type: string
+              example: stock_balances
+            unit:
+              type: string
+            planned_end:
+              type: string
+              format: date-time
+            shift_status:
+              type: string
+              example: aciq
+            grace_minutes:
+              type: integer
+              example: 30
+        links:
+          type: object
+          properties:
+            equipment:
+              type: string
+              example: /struktur?qurgu=Z05-KON-01
+            faults:
+              type: string
+              example: /api/faults?equipment_tag=Z05-KON-01
+            stock:
+              type: string
+              example: /anbar?code=SP-RED-0001
+            shift:
+              type: string
+              example: /api/shifts/42

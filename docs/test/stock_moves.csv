@@ -1,0 +1,5 @@
+# C6 test məlumatı — əsas bazaya idxal olunmur
+ehtiyat_hisse_kodu;miqdar;nov;nasazliq_id;user_id;vaxt;qeyd
+SP-AKT-0001;3;medaxil;;20;2026-12-05T09:00:00;Qaimə № TEST-001
+SP-AKT-0001;-1;mexaric;1;17;2026-12-05T17:30:00;Test məxaric
+SP-CIP-0001;2;duzelis;;20;2026-12-05T09:30:00;İnventarizasiya düzəlişi

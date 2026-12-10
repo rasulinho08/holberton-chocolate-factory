@@ -1,0 +1,34 @@
+tag,ad,zona_kodu,tip,funksiya,kritiklik,menbe
+Z01-TRZ-01,Qəbul tərəzisi,Z01,tərəzi,Gələn kakao paxlası partiyasının çəkilməsi,C,"əlavə: sənəddə yoxdur, səbəb: qəbul edilən xammal çəkilmədən partiya qeydi aparılmır"
+Z01-CNV-01,Paxla qəbul konveyeri,Z01,konveyer,Qəbul edilmiş paxlanın Z02-yə ötürülməsi,B,"əlavə: sənəddə yoxdur, səbəb: Z01 → Z02 axınında daşıma qurğusu lazımdır"
+Z02-SIR-01,Sıralama xətti,Z02,sıralama xətti,Paxlanın ölçü və keyfiyyətə görə sıralanması,B,təqdimat
+Z02-ELK-01,Ələk,Z02,ələk,"Qovurmadan əvvəl daş, toz və yad hissələrin ayrılması",B,təqdimat
+Z02-QOV-01,Qovurma aparatı,Z02,qovurma aparatı,Təmizlənmiş paxlanın temperatur rejimində qovrulması,A,təqdimat; eskiz (EK05)
+Z02-CNV-01,Qovurma qidalandırma konveyeri,Z02,konveyer,Təmizlənmiş paxlanın qovurma aparatına verilməsi,B,"əlavə: sənəddə yoxdur, səbəb: paxla qovurmaya konveyerlə verilir (hər konveyer ayrıca qurğudur)"
+Z03-CAT-01,Çatladıcı,Z03,çatladıcı,Qovrulmuş paxlanın çatladılması,B,təqdimat; eskiz (EK05)
+Z03-WIN-01,Winnower,Z03,winnower,Qabığın nibsdən hava axını ilə ayrılması,A,təqdimat
+Z03-VEL-01,Vibrasiyalı ələk,Z03,vibrasiyalı ələk,Nibs-in ölçüyə görə ələnməsi,B,təqdimat
+Z03-CNV-01,Nibs konveyeri,Z03,konveyer,Nibs-in çatladıcıdan winnower və ələyə daşınması,B,"əlavə: sənəddə yoxdur, səbəb: Z03 daxilində material daşınması konveyerlə aparılır"
+Z04-UYU-01,Üyüdücü,Z04,üyüdücü,Nibs-in kakao kütləsinə üyüdülməsi,A,təqdimat
+Z04-RAF-01,Rulonlu rafinator,Z04,rafinator,Kütlənin rulonlarda incə üyüdülməsi (rafina),A,təqdimat; eskiz (qeyd 3-ə bax)
+Z04-TRZ-01,Dozalama tərəzisi,Z04,tərəzi,"Reseptə görə şəkər, kakao yağı və süd tozunun çəkilməsi",B,"əlavə: sənəddə yoxdur, səbəb: 01_zonalar.csv-də Z04 funksiyası resept dozalanmasını əhatə edir, tərəzisiz dozalanma olmaz"
+Z05-KON-01,Konş,Z05,konş,Şokolad kütləsinin qarışdırılması və konşlanması,A,"təqdimat; eskiz (EK05, EK09)"
+Z05-CEN-01,Kütlə çəni,Z05,çən,"Konşlanmış kütlənin müvəqqəti saxlanması (qızdırılan, qarışdırıcılı)",B,"əlavə: sənəddə yoxdur, səbəb: kütlə çənləri konşla temperləmə arasında buferdir"
+Z05-NAS-01,Kütlə nasosu,Z05,nasos,Kütlənin çəndən boru kəməri ilə ötürülməsi,B,"əlavə: sənəddə yoxdur, səbəb: qatı şokolad kütləsini borudan nasossuz ötürmək olmur"
+Z05-TRZ-01,Tərəzi,Z05,tərəzi,Konşa verilən resept komponentlərinin çəkilməsi,C,"əlavə: sənəddə yoxdur, səbəb: resept komponentləri çəkilmədən konşa verilmir"
+Z05-BRK-01,Qızdırılan boru kəməri,Z05,boru kəməri,Konşlanmış kütlənin Z06-ya qızdırılan boru ilə ötürülməsi,B,"əlavə: sənəddə yoxdur, səbəb: kütlə soyumamalıdır, boru kəməri qızdırılmalıdır"
+Z06-TMP-01,Temperləyici,Z06,temperləyici,Şokoladın kristallaşma rejiminə uyğun temperlənməsi,A,təqdimat; eskiz (EK05)
+Z06-NAS-01,Temperləyici nasosu,Z06,nasos,Kütlənin temperləyiciyə və qəlibləməyə ötürülməsi,B,"əlavə: sənəddə yoxdur, səbəb: temperləyici nasossuz kütlə qəlibləməyə ötürə bilməz"
+Z06-BRK-01,Qızdırılan boru kəməri,Z06,boru kəməri,Temperlənmiş kütlənin Z07-yə qızdırılan boru ilə ötürülməsi,B,"əlavə: sənəddə yoxdur, səbəb: temperlənmiş kütlə borudan qızdırılaraq ötürülür"
+Z07-QEL-01,Qəlib dəsti və doldurma maşını,Z07,qəlibləmə maşını,Kütlənin qəliblərə dozalanması və vibrasiyası,A,təqdimat
+Z07-TUN-01,Soyuducu tunel,Z07,soyuducu tunel,Qəliblənmiş plitələrin soyudulması,A,təqdimat; eskiz (#419)
+Z07-CNV-01,Qəlib konveyeri,Z07,konveyer,Qəliblərin doldurmadan tunelə və çıxışa daşınması,A,"əlavə: sənəddə yoxdur, səbəb: qəlib konveyeri xəttin bir hissəsidir (hər konveyer ayrıca qurğudur)"
+Z08-BUK-01,Bükmə maşını,Z08,bükmə maşını,Plitələrin bükülməsi və qablaşdırılması,A,təqdimat; eskiz (EK05)
+Z08-QUT-01,Qutulama maşını,Z08,qutulama maşını,Bükülmüş plitələrin qutulara yığılması,B,"əlavə: sənəddə yoxdur, səbəb: qablaşdırma mərhələsinin sonunda qutulama aparılır"
+Z08-CNV-01,Qablaşdırma konveyeri,Z08,konveyer,Bükmə və qutulama arasında məhsulun daşınması,B,"əlavə: sənəddə yoxdur, səbəb: hər konveyer ayrıca qurğu kimi yazılır"
+Z14-QAZ-01,İsti su qazanı,Z14,isti su qazanı,Qızdırılan boru kəməri və temperləmə üçün isti su,A,"əlavə: sənəddə yoxdur, səbəb: isti su olmadan boru kəməri, konş və temperləyici işləmir"
+Z14-NAS-01,İsti su sirkulyasiya nasosu,Z14,nasos,İsti suyun istehlakçılara sirkulyasiyası,A,"əlavə: sənəddə yoxdur, səbəb: isti su nasossuz dövr etmir"
+Z14-SOY-01,Soyuducu qurğu,Z14,soyuducu qurğu,Soyuducu tunel və proses üçün soyuq su,A,"əlavə: sənəddə yoxdur, səbəb: soyuducu tunel soyuq su olmadan işləmir"
+Z14-NAS-02,Soyuq su nasosu,Z14,nasos,Soyuq suyun tunelə və istehlakçılara verilməsi,A,"əlavə: sənəddə yoxdur, səbəb: soyuq su nasossuz dövr etmir"
+Z14-KMP-01,Kompressor,Z14,kompressor,Pnevmatik klapan və aktuatorlar üçün sıxılmış hava,A,"əlavə: sənəddə yoxdur, səbəb: klapan və aktuatorlar pnevmatikdir"
+Z17-CNV-01,Qabıq konveyeri,Z17,konveyer,Qabığın Z03-dən tullantı sahəsinə daşınması,C,"əlavə: sənəddə yoxdur, səbəb: qabıq təmiz axından kənar çıxarılmalıdır (01_zonalar.csv, Z17)"

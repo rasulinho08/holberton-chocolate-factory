@@ -1,0 +1,21 @@
+kod,qisa_ad,x,y,en,hundurluk
+Z01,"Qəbul, paxla anbarı",16,24,251,100
+Z02,"Təmizləmə, qovurma",283,24,113,100
+Z03,Çatlatma,412,24,100,100
+Z04,"Üyütmə, rafina",528,24,138,100
+Z05,Konşlama,682,24,138,100
+Z06,Temperləmə,728,318,92,110
+Z07,"Qəlibləmə, soyutma",559,318,153,110
+Z08,Qablaşdırma,380,318,163,110
+Z09,Hazır məhsul anbarı,124,318,240,110
+Z10,"Şəkər, kakao yağı",471,140,161,76
+Z11,Qablaşdırma mat.,378,226,145,76
+Z12,Ehtiyat hissə,271,140,90,76
+Z13,Laboratoriya,171,140,90,76
+Z14,Utilitlər,139,226,129,76
+Z15,"Soyunma, gigiyena",16,140,145,76
+Z16,Ofis,16,226,113,76
+Z17,"Qabıq, tullantı",371,140,90,76
+Z18,Yükləmə,16,318,92,110
+Z19,Sanitariya mat.,278,226,90,76
+Z20,Süd tozu,642,140,90,76

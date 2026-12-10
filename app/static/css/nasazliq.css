@@ -1,0 +1,116 @@
+/* E4 · Nasazlıq ekranları (T5)
+   Düymə, çip, cədvəl, .tile, .yn, .st/.dot main.css-dədir (C7).
+   Burada EK05, EK06-A və EK06-B eskizlərinin düzülüşü var. */
+
+/* ---------- Başlıq ---------- */
+.nz-basliq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.nz-basliq h1 { font-size: 24px; }
+.nz-meta { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.planset .nz-meta { font-size: 15px; }
+.nz-saat { margin-left: auto; }
+.nz-qara { color: var(--metn); }
+.nz-link {
+  padding: 0; border: 0; background: none; color: var(--metn); font: inherit;
+  text-decoration: underline; cursor: pointer;
+}
+
+.nz { display: flex; flex-direction: column; gap: 14px; }
+.nz-iki { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.nz-iki > * { min-width: 0; }
+.nz-forma { flex: 0 1 640px; gap: 12px; }   /* EK06-A */
+.nz-sol-kart { flex: 0 1 720px; gap: 14px; } /* EK06-B */
+.nz-sag { flex: 1 1 320px; gap: 14px; }
+@media (max-width: 960px) {
+  .nz-forma, .nz-sol-kart, .nz-sag { flex: 1 1 100%; }
+}
+.nz-arali { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+.nz-metn { white-space: pre-wrap; }
+.nz-sebeb { color: var(--qirmizi); }
+.nz-sebeb:empty { display: none; }
+
+/* ---------- EK05 · Siyahı ---------- */
+.nz-tablar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--xett); }
+button.tab { border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; }
+button.tab.on { border-bottom-color: var(--esas); }
+.nz-suzgec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inp.nz-axtar { width: 280px; }
+.nz-suzgec .sel { max-width: 220px; }
+.nz-cedvel { padding: 0; overflow: hidden; }
+.nz-cedvel tbody tr { cursor: pointer; }
+.nz-cedvel tbody tr:hover td { background: #faf8f4; }
+.nz-cedvel td { vertical-align: top; }
+.nz-no { font-weight: 700; }
+.nz-cedvel tr.nz-dayanan td, .nz-cedvel tr.nz-dayanan:hover td { background: #fdf3f2; }
+.nz-cedvel tr.nz-bagli td { color: var(--zeif); }
+.nz-alt-setir { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; }
+
+/* ---------- EK06-A · Nasazlıq bildir ---------- */
+.nz-bolme { gap: 6px; }
+.nz-izgara-3, .nz-izgara-4 { display: grid; gap: 8px; }
+.nz-izgara-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nz-izgara-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 720px) {
+  .nz-izgara-3, .nz-izgara-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tile .nz-alt { font-weight: 400; }
+.tile.on .nz-alt { color: var(--basliq-link); }
+.nz-bilmirem { grid-column: span 2; border-style: dashed; }
+.nz-nov { min-height: 44px; }
+.nz-kat { margin: 4px 0 0; color: var(--zeif); font-size: 13px; }
+.planset .tile { min-height: 56px; font-size: 15px; }
+.nz-cek {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 12px;
+  border: 1px solid #f0cfae; border-radius: 8px; background: #fff7ec;
+}
+.nz-gonder { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nz-bosluq { flex: 1 1 auto; }
+.nz-kime { margin: 0; font-size: 14px; }
+
+/* ---------- EK06-B · Kart ---------- */
+.nz-addimlar {
+  display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 14px 16px; list-style: none;
+  border: 1px solid var(--xett); border-radius: 10px; background: var(--kart);
+}
+.nz-addimlar .st { min-width: 150px; }
+.dot.bitib { background: var(--tund); color: #fff; }
+.dot.indi { background: var(--esas); color: #fff; }
+.dot.gelir { background: #fff; color: var(--zeif); box-shadow: inset 0 0 0 1px var(--sahe-xett); }
+.st[aria-current] b { color: var(--metn); }
+.nz-melumat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) {
+  .nz-melumat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.nz-emeliyyat { gap: 10px; }
+.nz-bagla { gap: 10px; border-color: var(--esas); box-shadow: 0 0 0 1px var(--esas); }
+.nz-sahe { gap: 4px; }
+.inp.nz-deq { width: 120px; }
+.nz-tarixce { gap: 6px; }
+.nz-tarixce-setir {
+  display: block; padding: 6px 0;
+  border-bottom: 1px solid var(--xett-acig); color: var(--metn); text-decoration: none;
+}
+.nz-tarixce-setir:last-child { border-bottom: 0; }
+.nz-tarixce-setir:hover { color: var(--esas); }
+.nz-hell { display: block; }
+
+/* ---------- F1 · AI: oxşar keçmiş nasazlıqlar (EK06-B) ---------- */
+.nz-ai { gap: 4px; }
+.nz-ai-siyahi { display: flex; flex-direction: column; }
+.nz-ai-setir {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 0;
+  border-bottom: 1px solid var(--xett-acig); color: var(--metn); text-decoration: none;
+}
+.nz-ai-setir:last-child { border-bottom: 0; }
+.nz-ai-setir:hover .nz-ai-no { color: var(--esas); text-decoration: underline; }
+.nz-ai-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.nz-ai-faiz { flex: none; font-weight: 700; color: var(--mavi-metn); }
+.nz-ai-faiz.zeif { font-weight: 600; color: var(--zeif); }
+.nz-ai-qeyd, .nz-ai-ipucu { margin: 0; }
+
+/* ---------- E6 · Kartda işlədilən ehtiyat hissələr ---------- */
+.nz-ehtiyat-siyahi { gap: 0; }
+.nz-ehtiyat-setir {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px;
+  padding: 8px 0; border-bottom: 1px solid var(--xett-acig);
+}
+.nz-ehtiyat-setir:last-child { border-bottom: 0; }

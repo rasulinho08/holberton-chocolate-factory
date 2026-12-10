@@ -1,0 +1,5 @@
+# C6 test məlumatı — əsas bazaya idxal olunmur
+id;komponent_tag;qurgu_tag;nov_kodu;tesvir;acan_id;texnik_id;status;dayanma;dayanma_deq;sebeb;gorulen_is;acilma;baglanma
+1;Z05-KON-01-GB01;Z05-KON-01;NZ-RED-01;Reduktor qeyri-adi səs çıxarır;5;17;qebul;1;;;;2026-12-05T15:20:00;
+2;Z01-CNV-01-M01;Z01-CNV-01;NZ-MOT-01;Mühərrik həddindən artıq qızır;5;13;icrada;0;0;;;2026-12-05T16:05:00;
+3;Z08-BUK-01-M01;Z08-BUK-01;NZ-MOT-02;Mühərrikdən qeyri-adi uğultu gəlir;5;13;baglandi;0;0;Kəmər boşalıb;Kəmər gərildi;2026-12-05T17:10:00;2026-12-05T17:40:00

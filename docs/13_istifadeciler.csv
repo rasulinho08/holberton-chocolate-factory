@@ -1,0 +1,26 @@
+# Qeyd: Bu fayldaki butun ad ve soyadlar uydurmadir (test meqsedli yaradilib). Parollar CSV-de saxlanmir.
+login,ad,vezife_kodu,briqada
+bas_muh1,Rauf Hesenov,BAS_MUH,gunduz
+nov_reis_a,Elvin Memmedov,NOV_REIS,A
+nov_reis_b,Kamran Eliyev,NOV_REIS,B
+nov_reis_c,Natiq Quliyev,NOV_REIS,C
+nov_reis_d,Rashad Kerimov,NOV_REIS,D
+nov_reis_e,Farid Huseynov,NOV_REIS,E
+oper_a1,Tural Kerimov,OPER,A
+oper_a2,Aysel Huseynova,OPER,A
+oper_b1,Murad Ceferov,OPER,B
+oper_b2,Nigar Abdullayeva,OPER,B
+oper_c1,Orxan Babayev,OPER,C
+oper_c2,Lale Sadiqova,OPER,C
+oper_d1,Vusal Ismayilov,OPER,D
+oper_e1,Ramin Veliyev,OPER,E
+elektrik_a,Samir Tagiyev,ELEKTRIK,A
+elektrik_b,Farid Suleymanov,ELEKTRIK,B
+avtomat_a,Emin Rustemov,AVTOMAT,A
+avtomat_b,Zaur Mehdiyev,AVTOMAT,B
+mexanik_a,Cavid Aliyev,MEXANIK,A
+mexanik_b,Ilkin Novruzov,MEXANIK,B
+mexanik_c,Togrul Qasimov,MEXANIK,C
+anbardar1,Sevda Mirzeyeva,ANBARDAR,gunduz
+laborant1,Gunel Abbasova,LABORANT,gunduz
+admin1,Yusif Aliyev,ADMIN,gunduz

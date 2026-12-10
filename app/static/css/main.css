@@ -1,0 +1,341 @@
+/* C7 · Ümumi stil (T5)
+   Rənglər və komponentlər B5 eskizlərindəndir. Sinif adları eskizlərdəki kimidir
+   (.btn, .chip, .c-o, .card, .t ...), ona görə eskizdəki HTML-i ekrana olduğu kimi köçürmək olar.
+   Status və zona rənglərinin mənası: README, bölmə 2; hazır makrolar: templates/_makrolar.html. */
+
+/* ---------- 1. Rənglər və ölçülər ---------- */
+:root {
+  --fon: #f7f5f1;
+  --kart: #fff;
+  --metn: #1d1d1b;
+  --zeif: #5c5a55;            /* köməkçi mətn */
+  --xett: #dcd8d0;            /* kart və cədvəl xətti */
+  --xett-acig: #ebe8e2;
+  --sahe-xett: #b9b5ad;       /* düymə və sahə xətti */
+  --esas: #a0521f;            /* əsas düymə, kakao */
+  --esas-tund: #86431a;
+  --tund: #2b1d14;            /* başlıq, seçilmiş düymə */
+  --tund-2: #4b3628;
+  --basliq-metn: #f5efe8;
+  --basliq-link: #e8ddd1;
+  --basliq-zeif: #d9cbbd;
+  --etiket: #6b4a33;          /* kiçik başlıqlar (.k) */
+  --fokus: #d9531e;
+
+  /* Status rəngləri: rəngin yanında həmişə mətn də yazılır */
+  --narinci-fon: #fde3cc; --narinci-metn: #7f360a;  /* nasazlıq açıq, qalıq minimumda */
+  --mavi-fon: #dde9fa;    --mavi-metn: #1c4a87;     /* qəbul edildi, icrada */
+  --boz-fon: #e9e7e2;     --boz-metn: #45433e;      /* bağlandı */
+  --qirmizi: #9b1c1c;                                /* dayanma, minimumdan aşağı */
+  --yasil-fon: #dff0e2;   --yasil-metn: #20572a;    /* normal */
+
+  /* Plan, “Vəziyyət” görünüşü (EK10, D3) */
+  --zona-normal-fon: #e8f3ea;   --zona-normal-xett: #a9cfb1;
+  --zona-nasazliq-fon: #fde3cc; --zona-nasazliq-xett: #e9a86f;
+  --zona-dayanma-fon: #9b1c1c;  --zona-dayanma-xett: #7a1515;
+  --zona-diger-fon: #f4f2ed;    --zona-diger-xett: #d6d2ca;
+
+  /* Plan, “Gigiyena sinfi” görünüşü (B1) */
+  --gig-xam-fon: #f3e3c3;      --gig-xam-xett: #c89b52;      --gig-xam-metn: #5a3d0c;
+  --gig-temiz-fon: #dde9fa;    --gig-temiz-xett: #8fb0de;    --gig-temiz-metn: #1c4a87;
+  --gig-umumi-fon: #f4f2ed;    --gig-umumi-xett: #d6d2ca;    --gig-umumi-metn: #45433e;
+  --gig-tullanti-fon: #5f5a52; --gig-tullanti-xett: #46423c; --gig-tullanti-metn: #fff;
+
+  --sriftler: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Kompüter; planşetdə aşağıda böyüyür */
+  --olcu: 14px;          /* əsas mətn */
+  --duyme: 40px;         /* düymə və sahə hündürlüyü */
+  --basliq-h: 56px;
+  --menyu-olcu: 14px;
+}
+
+/* Planşet: düymə ən azı 48 px, mətn 16 px (README, bölmə 2).
+   Operator üçün həmişə (body.planset), başqaları üçün toxunma ekranında. */
+.planset {
+  --olcu: 16px; --duyme: 48px; --basliq-h: 64px; --menyu-olcu: 15px;
+}
+@media (pointer: coarse) {
+  :root { --olcu: 16px; --duyme: 48px; --basliq-h: 64px; --menyu-olcu: 15px; }
+}
+
+/* ---------- 2. Əsas ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: var(--olcu)/1.45 var(--sriftler);
+  color: var(--metn);
+  background: var(--fon);
+}
+a { color: var(--metn); }
+a:hover { color: var(--esas); }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h1 { font-size: 22px; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+
+.kecid {
+  position: absolute; left: 8px; top: -60px; z-index: 10;
+  padding: 10px 14px; border-radius: 8px; background: #fff; color: var(--metn);
+}
+.kecid:focus { top: 8px; }
+
+.mut { color: var(--zeif); }
+.sm { font-size: 12px; line-height: 1.4; }
+.genis { width: 100%; }
+.merkez { text-align: center; }
+
+/* Səhifə düzümü üçün köməkçilər */
+.setir { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sutun { display: flex; flex-direction: column; gap: 12px; }
+.izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.cedvel-qutu { overflow-x: auto; }   /* geniş cədvəl kiçik ekranda öz qutusunda sürüşür */
+
+/* ---------- 3. Başlıq zolağı ---------- */
+.hd {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px;
+  min-height: var(--basliq-h); padding: 4px 14px;
+  background: var(--tund); color: var(--basliq-metn);
+}
+.hd a {
+  display: inline-flex; align-items: center; min-height: 40px;
+  padding: 8px 10px; border-radius: 6px;
+  color: var(--basliq-link); text-decoration: none; font-size: var(--menyu-olcu);
+}
+.hd a:hover { color: #fff; }
+.hd a.on { background: var(--tund-2); color: #fff; font-weight: 600; }
+.hd .hd-ad { gap: 8px; margin-right: 10px; padding-left: 0; color: var(--basliq-metn); font-size: 16px; font-weight: 700; white-space: nowrap; }
+.logo {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--esas); color: #fff; font-size: 13px; font-weight: 700;
+}
+.hd-menyu { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.hd-menyu a { white-space: nowrap; }
+.hd-sag { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.hd-novbe {
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--tund-2); color: var(--basliq-metn); font-size: 12px; white-space: nowrap;
+}
+.hd-novbe--yox { background: transparent; box-shadow: inset 0 0 0 1px #6b5444; }
+.hd .hd-zeng { position: relative; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; color: var(--basliq-metn); }
+.hd-say {
+  position: absolute; top: 5px; right: 4px; min-width: 16px; padding: 0 5px;
+  border-radius: 999px; background: var(--fokus); color: #fff;
+  font-size: 11px; font-weight: 700; line-height: 16px; text-align: center;
+}
+.hd-istifadeci { display: flex; flex-direction: column; margin: 0 6px; line-height: 1.2; }
+.hd-istifadeci .ad { font-size: 14px; font-weight: 600; }
+.hd-istifadeci .rol { font-size: 12px; color: var(--basliq-zeif); }
+.hd .hd-cixis { border: 1px solid #6b5444; }
+.hd .hd-cixis-form { display: inline-flex; margin: 0; }
+.hd button.hd-cixis {
+  display: inline-flex; align-items: center; min-height: 40px;
+  padding: 8px 10px; border-radius: 6px;
+  background: transparent; color: var(--basliq-link);
+  font: inherit; font-size: var(--menyu-olcu); cursor: pointer;
+}
+.hd button.hd-cixis:hover { color: #fff; border-color: #8a6a54; }
+.planset .hd a, .planset .hd button.hd-cixis { min-height: 44px; }
+
+/* Başlıq bir sətirdə qalsın: dar ekranda adın mətni gizlənir; menyu sığmasa, yalnız menyu ikinci sətrə keçir.
+   Planşetdə (1024 px) operatorun 6 bəndi, nişan, 🔔, ad və Çıxış bir sətrə sığır. */
+@media (min-width: 721px) {
+  .hd { flex-wrap: nowrap; }
+}
+@media (max-width: 1180px) {
+  .hd-ad-metn { display: none; }
+  .hd .hd-ad { margin-right: 4px; }
+  .hd-menyu a { padding-left: 9px; padding-right: 9px; }
+  .hd-sag { gap: 4px; }
+}
+
+/* ---------- 4. Məzmun və bildirişlər ---------- */
+.mezmun {
+  display: flex; flex-direction: column; gap: 16px;
+  max-width: 1440px; margin: 0 auto; padding: 22px 24px;
+}
+@media (max-width: 720px) {
+  .mezmun { padding: 14px; }
+  .hd { padding: 4px 8px; }
+}
+
+.bildirisler { display: flex; flex-direction: column; gap: 8px; }
+.bildiris {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px;
+  background: var(--boz-fon); color: var(--boz-metn); font-size: 14px; font-weight: 500;
+}
+.bildiris--xeta, .bildiris--error, .bildiris--danger { background: #fbe3e1; color: var(--qirmizi); }
+.bildiris--ugur, .bildiris--success { background: var(--yasil-fon); color: var(--yasil-metn); }
+.bildiris--xeberdarliq, .bildiris--warning { background: var(--narinci-fon); color: var(--narinci-metn); }
+.bildiris--info, .bildiris--message { background: var(--mavi-fon); color: var(--mavi-metn); }
+
+/* ---------- 5. Komponentlər (eskizlərdəki adlarla) ---------- */
+.card { padding: 14px; border: 1px solid var(--xett); border-radius: 10px; background: var(--kart); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--duyme); padding: 0 14px;
+  border: 1px solid var(--sahe-xett); border-radius: 8px; background: #fff; color: var(--metn);
+  font: 500 var(--olcu)/1.2 var(--sriftler); text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.btn:hover { border-color: var(--esas); color: var(--metn); }
+.btn.p { background: var(--esas); border-color: var(--esas); color: #fff; }       /* əsas əməliyyat */
+.btn.p:hover { background: var(--esas-tund); color: #fff; }
+.btn.lg { min-height: 56px; padding: 0 22px; border-radius: 10px; font-size: 17px; }  /* planşetdə əsas düymə */
+.btn.s { min-height: 30px; padding: 0 10px; font-size: 13px; }                       /* cədvəl sətrində */
+.btn.dis, .btn:disabled, .btn[aria-disabled="true"] {
+  background: #e6e3dc; border-color: #e6e3dc; color: #5f5c55; cursor: not-allowed;
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px;
+  font: 600 12px/18px var(--sriftler); white-space: nowrap;
+}
+.c-o { background: var(--narinci-fon); color: var(--narinci-metn); }  /* açıq nasazlıq, minimumda */
+.c-b { background: var(--mavi-fon); color: var(--mavi-metn); }        /* qəbul edildi, icrada */
+.c-g { background: var(--boz-fon); color: var(--boz-metn); }          /* bağlandı */
+.c-r { background: var(--qirmizi); color: #fff; }                      /* dayanma, minimumdan aşağı */
+.c-ok { background: var(--yasil-fon); color: var(--yasil-metn); }     /* normal */
+.c-k { background: #fff; color: var(--metn); box-shadow: inset 0 0 0 1px var(--metn); }  /* rol, kateqoriya */
+.c-d { background: var(--tund); color: #fff; }
+
+.lbl { display: block; margin: 0 0 4px; font: 600 12px var(--sriftler); color: #55534e; }
+.k { margin: 0; font: 700 11px var(--sriftler); letter-spacing: .05em; text-transform: uppercase; color: var(--etiket); }
+.inp, .sel {
+  min-height: var(--duyme); border: 1px solid var(--sahe-xett); border-radius: 8px;
+  background: #fff; color: var(--metn); font: var(--olcu) var(--sriftler);
+}
+.inp { width: 100%; padding: 8px 10px; }
+.sel { padding: 0 8px; }
+textarea.inp { min-height: 72px; resize: vertical; }
+.inp[aria-invalid="true"], .sel[aria-invalid="true"] { border-color: var(--qirmizi); }
+
+.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.t th { padding: 7px 10px; border-bottom: 1px solid var(--xett); background: #f4f2ed; color: #55534e; font-weight: 600; text-align: left; }
+.t td { padding: 8px 10px; border-bottom: 1px solid var(--xett-acig); vertical-align: middle; }
+.t .n { text-align: right; font-variant-numeric: tabular-nums; }
+
+.tab {
+  display: inline-block; padding: 10px 14px; border-bottom: 3px solid transparent;
+  color: var(--zeif); font: 600 14px var(--sriftler); text-decoration: none;
+}
+.tab.on, .tab[aria-current] { border-bottom-color: var(--esas); color: var(--metn); }
+
+/* Seçim düymələri: seçiləndə tünd olur (aria-pressed="true" və ya .on) */
+.seg, .yn, .tb, .post, .tile {
+  border: 1px solid var(--sahe-xett); background: #fff; color: var(--metn);
+  font-family: var(--sriftler); font-weight: 600; cursor: pointer;
+}
+.seg { min-height: var(--duyme); padding: 0 12px; font-size: 14px; }
+.seg + .seg { margin-left: -1px; }
+.seg:first-child { border-radius: 8px 0 0 8px; }
+.seg:last-child { border-radius: 0 8px 8px 0; }
+.yn { min-width: 76px; min-height: 48px; border-radius: 8px; font-size: 16px; }          /* Bəli / Yox */
+.tb { min-height: var(--duyme); padding: 0 10px; border-radius: 8px; font-size: 14px; } /* tədbir seçimi */
+.post {                                                                                   /* post seçimi */
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  min-height: 48px; padding: 5px 14px; border-radius: 10px; font-size: 15px; text-align: left;
+}
+.tile {                                                                                   /* böyük kart-seçim */
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  min-height: 48px; padding: 4px 10px; border-radius: 10px; font-size: 13px; line-height: 1.25; text-align: left;
+}
+.seg.on, .yn.on, .tb.on, .post.on, .tile.on,
+.seg[aria-pressed="true"], .yn[aria-pressed="true"], .tb[aria-pressed="true"],
+.post[aria-pressed="true"], .tile[aria-pressed="true"] {
+  background: var(--tund); border-color: var(--tund); color: #fff;
+}
+
+.row {                                                     /* siyahıda böyük sətir (planşet) */
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 12px;
+  border: 1px solid #e3dfd7; border-radius: 10px; background: #fff; color: var(--metn); text-decoration: none;
+}
+.li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--xett-acig); }
+.ci { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 2px 0; border-bottom: 1px solid var(--xett-acig); }  /* çeklist bəndi */
+.fv { display: flex; flex-direction: column; gap: 3px; }    /* etiket + dəyər */
+
+/* ---------- 6. Zavod planı (EK10, D3): rənglər bütün ekranlarda eyni ---------- */
+.plan { position: relative; overflow: hidden; border: 1px solid var(--xett); border-radius: 10px; background: #fff; }
+.z {                                                       /* zona; yeri və ölçüsü inline style ilə */
+  position: absolute; display: flex; flex-direction: column; gap: 2px; padding: 7px 8px;
+  border-radius: 8px; color: var(--metn); font-size: 12px; line-height: 1.25; text-decoration: none;
+}
+/* “Vəziyyət” görünüşü */
+.zn { background: var(--zona-normal-fon); border: 1px solid var(--zona-normal-xett); }     /* nasazlıq yoxdur */
+.zo { background: var(--zona-nasazliq-fon); border: 1px solid var(--zona-nasazliq-xett); } /* açıq nasazlıq */
+.zr { background: var(--zona-dayanma-fon); border: 1px solid var(--zona-dayanma-xett); color: #fff; } /* dayanma */
+.zs { background: var(--zona-diger-fon); border: 1px solid var(--zona-diger-xett); }       /* istehsal zonası deyil */
+/* “Gigiyena sinfi” görünüşü */
+.g-xam { background: var(--gig-xam-fon); border: 1px solid var(--gig-xam-xett); color: var(--gig-xam-metn); }
+.g-temiz { background: var(--gig-temiz-fon); border: 1px solid var(--gig-temiz-xett); color: var(--gig-temiz-metn); }
+.g-umumi { background: var(--gig-umumi-fon); border: 1px solid var(--gig-umumi-xett); color: var(--gig-umumi-metn); }
+.g-tullanti { background: var(--gig-tullanti-fon); border: 1px solid var(--gig-tullanti-xett); color: var(--gig-tullanti-metn); }
+.allergen {                                                /* süd tozu olan zona */
+  display: inline-flex; align-items: center; align-self: flex-start; padding: 0 6px; border-radius: 999px;
+  background: #fff; color: var(--narinci-metn); box-shadow: inset 0 0 0 1.5px var(--narinci-metn);
+  font: 700 11px/16px var(--sriftler);
+}
+.pd {                                                      /* post nöqtəsi */
+  position: absolute; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--tund); color: #fff; box-shadow: 0 0 0 2px #fff;
+  font: 700 9px/24px var(--sriftler); text-align: center;
+}
+.ar { position: absolute; color: var(--zeif); font-size: 13px; line-height: 1; }  /* axın oxu */
+.leqend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--zeif); font-size: 12px; }
+.leqend span { display: inline-flex; align-items: center; gap: 6px; }
+.leqend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+
+/* ---------- 7. Giriş səhifəsi (EK01) ---------- */
+.giris-sehifesi { background: #efebe4; }
+.giris-sehifesi .mezmun { max-width: none; padding: 0; }
+.giris { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px 16px; }
+.giris-kart { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 420px; padding: 32px; }
+.giris-basliq { display: flex; align-items: center; gap: 12px; }
+.giris-basliq h1 { font-size: 22px; }
+.giris-basliq p { font-size: 14px; }
+.logo--boyuk { width: 48px; height: 48px; border-radius: 12px; background: var(--tund); font-size: 18px; }
+.giris .inp { min-height: 48px; font-size: 16px; }
+
+/* E2, E4 ekranlarının ortaq hissələri (static/js/ortaq.js yaradır) */
+.mesajlar { display: flex; flex-direction: column; gap: 8px; }
+.mesajlar:empty { display: none; }
+.bos-kart { max-width: 760px; }
+.bos-kart p { margin-top: 4px; }
+
+/* ---------- 8. Ekrana xas hissələr (eskizlərdən olduğu kimi) ---------- */
+/* EK06B: icra addımları */
+.st { flex: 1; display: flex; gap: 10px; align-items: flex-start; }
+.dot {
+  width: 26px; height: 26px; flex: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font: 700 12px var(--sriftler);
+}
+/* EK09: zona → qurğu → komponent sütunları */
+.col {
+  width: 220px; flex: none; display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border: 1px solid var(--xett); border-radius: 10px;
+}
+.col h2 {
+  margin: 0; padding: 9px 12px; background: #f4f2ed; border-bottom: 1px solid var(--xett);
+  font: 700 11px var(--sriftler); letter-spacing: .05em; text-transform: uppercase; color: var(--etiket);
+}
+.it {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 36px;
+  padding: 6px 12px; border-bottom: 1px solid #f0eee9; text-decoration: none; color: var(--metn); font-size: 13px;
+}
+.it.on, .it[aria-current] { background: var(--tund); color: #fff; font-weight: 600; }
+.planset .it { min-height: var(--duyme); }
+@media (pointer: coarse) { .it { min-height: var(--duyme); } }
+/* EK11: göstəricilər, xəbərdarlıqlar, kiçik plan */
+.kpi { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; }
+.al {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px;
+  text-decoration: none; color: var(--metn); font-size: 13px;
+}
+.mz {
+  display: flex; align-items: flex-end; min-height: 46px; padding: 4px 6px; border-radius: 6px;
+  font-size: 10.5px; line-height: 1.15; text-decoration: none;
+}

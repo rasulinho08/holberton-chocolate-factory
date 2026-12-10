@@ -1,0 +1,5 @@
+# C6 test məlumatı — əsas bazaya idxal olunmur
+id;briqada;novbe_reisi_id;baslama;bitme;status
+1;A;2;2026-12-05T07:00:00;2026-12-05T15:00:00;bagli
+2;B;3;2026-12-05T15:00:00;;aciq
+3;C;4;2026-12-05T23:00:00;;qebulda

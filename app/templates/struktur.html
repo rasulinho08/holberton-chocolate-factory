@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Struktur · Şokolad zavodu{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+  .e3 {
+    --ink: #30251e;
+    --muted: #695e55;
+    --line: #dfd9d1;
+    --accent: #91461d;
+    --paper: #fffdfa;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 0 40px;
+    color: var(--ink);
+  }
+
+  .e3, .e3 * { box-sizing: border-box; }
+  .e3 h1, .e3 h2, .e3 p, .e3 dl, .e3 dd { margin: 0; }
+  .e3 code { font: 0.88em ui-monospace, Consolas, monospace; }
+  .e3 a:focus-visible, .e3 input:focus-visible, .e3 button:focus-visible {
+    outline: 3px solid #b25e2b;
+    outline-offset: 3px;
+  }
+
+  .e3 .e3-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .e3 .e3-tools h1 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+  .e3 .e3-search {
+    display: flex;
+    gap: 7px;
+    flex: 0 1 390px;
+    margin: 0;
+  }
+  .e3 .e3-search input, .e3 .e3-search button {
+    min-height: 44px;
+    border-radius: 8px;
+    font: inherit;
+  }
+  .e3 .e3-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 13px;
+    border: 1px solid #bdb3a8;
+    background: white;
+    color: var(--ink);
+  }
+  .e3 .e3-search button {
+    padding: 8px 19px;
+    border: 0;
+    background: var(--accent);
+    color: white;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .e3 .e3-search button:hover { background: #703314; }
+
+  .e3 .e3-path {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 16px 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+  .e3 .e3-path a { color: inherit; text-underline-offset: 3px; }
+  .e3 .e3-path a:hover { color: var(--accent); }
+
+  .e3 .e3-heading {
+    background: #36271f;
+    color: #fffaf5;
+    border-radius: 14px;
+    padding: clamp(20px, 4vw, 34px);
+    margin-bottom: 18px;
+  }
+  .e3 .e3-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: #ead5c5;
+    font-size: .92rem;
+  }
+  .e3 .e3-meta code {
+    padding: 4px 9px;
+    border: 1px solid #836957;
+    border-radius: 5px;
+    color: #fff3e9;
+  }
+  .e3 .e3-heading h2 {
+    color: inherit;
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
+    line-height: 1.18;
+    letter-spacing: -.025em;
+  }
+  .e3 .e3-heading p { margin-top: 10px; color: #ead5c5; }
+
+  .e3 .e3-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(250px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .e3 .e3-panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(18px, 3vw, 26px);
+    overflow-wrap: anywhere;
+  }
+  .e3 .e3-panel h2 { margin-bottom: 16px; font-size: 1.15rem; }
+  .e3 .e3-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 1.15fr);
+    gap: 14px;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+  }
+  .e3 .e3-row dt, .e3 .e3-source { color: var(--muted); }
+  .e3 .e3-row dd { font-weight: 600; }
+  .e3 .e3-source { margin-top: 16px; font-size: .87rem; }
+  .e3 .e3-stock {
+    margin: 16px 0;
+    padding: 14px;
+    border-radius: 8px;
+    background: #f1ece4;
+  }
+  .e3 .e3-stock strong { display: block; margin-top: 2px; font-size: 1.55rem; }
+  .e3 .e3-stock.low { background: #fff0dd; color: #713b09; }
+  .e3 .e3-note { color: var(--muted); line-height: 1.55; }
+
+  .e3 .e3-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 12px;
+  }
+  .e3 .e3-item {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 9px;
+    min-height: 100px;
+    padding: 17px 38px 17px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .e3 .e3-item:hover { border-color: var(--accent); background: #fff8ef; }
+  .e3 .e3-item small { color: var(--muted); }
+  .e3 .e3-item code { color: var(--accent); }
+  .e3 .e3-arrow { position: absolute; right: 15px; top: 16px; color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .e3 .e3-columns { grid-template-columns: 1fr; }
+    .e3 .e3-search { flex-basis: 100%; }
+  }
+  @media (max-width: 400px) {
+    .e3 .e3-row { grid-template-columns: 1fr; gap: 3px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set labels = {
+  'olculen_kemiyyet': 'Ölçülən kəmiyyət',
+  'olcme_diapazonu': 'Ölçmə diapazonu',
+  'vahid': 'Vahid',
+  'cixis_siqnali': 'Çıxış siqnalı',
+  'qosulma': 'Qoşulma',
+  'qida_ucun_yararli': 'Qida üçün yararlı'
+} %}
+{% set kinds = {
+  'zona': 'Zona',
+  'qurgu': 'Qurğu',
+  'komponent': 'Komponent'
+} %}
+
+<div class="e3">
+  <div class="e3-tools">
+    <h1>Zavod strukturu</h1>
+    <form class="e3-search" action="{{ url_for('struktur.index') }}" method="get">
+      <input type="search" name="q" value="{{ q }}"
+             aria-label="Tag və ya ad üzrə axtarış"
+             placeholder="Tag və ya ad üzrə axtar">
+      <button type="submit">Axtar</button>
+    </form>
+  </div>
+
+  <nav class="e3-path" aria-label="Struktur yolu">
+    <a href="{{ url_for('struktur.index') }}">Zonalar</a>
+    {% if zone %}
+      <span aria-hidden="true">›</span>
+      <a href="{{ url_for('struktur.index', zona=zone.kod) }}">{{ zone.ad }}</a>
+    {% endif %}
+    {% if machine %}
+      <span aria-hidden="true">›</span>
+      <a href="{{ url_for('struktur.index', qurgu=machine.tag) }}">{{ machine.ad }}</a>
+    {% endif %}
+    {% if component or q %}
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{{ component.ad if component else 'Axtarış' }}</span>
+    {% endif %}
+  </nav>
+
+  {% if component %}
+    <header class="e3-heading">
+      <div class="e3-meta">
+        <code>{{ component.tag }}</code>
+        <span>{{ component.kateqoriya }}</span>
+      </div>
+      <h2>{{ component.ad }}</h2>
+    </header>
+
+    <div class="e3-columns">
+      <section class="e3-panel">
+        <h2>Texniki atributlar</h2>
+        <dl>
+          {% for item in (component.atributlar or '').split(';') if item.strip() %}
+            {% set key, sep, value = item.partition('=') %}
+            {% set field = key.strip() %}
+            <div class="e3-row">
+              <dt>{{ labels.get(field, field|replace('_', ' ')|capitalize) }}</dt>
+              <dd>{{ value.strip() if sep else '—' }}</dd>
+            </div>
+          {% else %}
+            <div class="e3-row"><dt>Məlumat</dt><dd>Göstərilməyib</dd></div>
+          {% endfor %}
+        </dl>
+        <p class="e3-source">Mənbə: {{ component.menbe or 'Göstərilməyib' }}</p>
+      </section>
+
+      <section class="e3-panel">
+        <h2>Ehtiyat hissə</h2>
+        {% if spare %}
+          <p><code>{{ spare.kod }}</code></p>
+          <p><strong>{{ spare.ad }}</strong></p>
+
+          <div class="e3-stock{% if spare.qaliq < spare.min_qaliq %} low{% endif %}">
+            Anbar qalığı
+            <strong>{{ spare.qaliq }} {{ spare.vahid }}</strong>
+            {% if spare.qaliq < spare.min_qaliq %}
+              <small>Minimumdan aşağıdır</small>
+            {% endif %}
+          </div>
+
+          <dl>
+            <div class="e3-row">
+              <dt>Minimum qalıq</dt>
+              <dd>{{ spare.min_qaliq }} {{ spare.vahid }}</dd>
+            </div>
+            <div class="e3-row">
+              <dt>Rəf</dt>
+              <dd>{{ spare.ref or '—' }}</dd>
+            </div>
+          </dl>
+        {% else %}
+          <p class="e3-note">
+            {{ component.ehtiyat_hisse_kodu or 'Ehtiyat hissə göstərilməyib.' }}
+          </p>
+        {% endif %}
+      </section>
+    </div>
+
+  {% else %}
+    <header class="e3-heading">
+      {% if q %}
+        <h2>Axtarış nəticələri</h2>
+        <p>“{{ q }}” · {{ items|length }} nəticə</p>
+      {% elif machine %}
+        <div class="e3-meta"><code>{{ machine.tag }}</code> Qurğu</div>
+        <h2>{{ machine.ad }}</h2>
+        <p>Komponent sayı: {{ items|length }}</p>
+      {% elif zone %}
+        <div class="e3-meta"><code>{{ zone.kod }}</code> Zona</div>
+        <h2>{{ zone.ad }}</h2>
+        <p>Qurğu sayı: {{ items|length }}</p>
+      {% else %}
+        <h2>Zonalar</h2>
+        <p>Zona sayı: {{ items|length }}</p>
+      {% endif %}
+    </header>
+
+    {% if items %}
+      <div class="e3-grid">
+        {% for item in items %}
+          <a class="e3-item"
+             href="{{ url_for('struktur.index', **{item.kind: item.code}) }}">
+            <small>{{ kinds[item.kind] }} · <code>{{ item.code }}</code></small>
+            <strong>{{ item.ad }}</strong>
+            <span class="e3-arrow" aria-hidden="true">→</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="e3-panel">
+        {{ 'Uyğun nəticə tapılmadı.' if q else 'Bu bölmədə qeyd yoxdur.' }}
+      </p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

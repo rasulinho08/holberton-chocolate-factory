@@ -1,0 +1,89 @@
+/* E5, E6, F5 · Anbar ekranları
+   Düymə, çip, cədvəl (.t), .tab, .inp, .sel, .bildiris main.css-dədir (C7).
+   Burada EK07, EK08 eskizlərinin və hesabatın düzülüşü var. */
+
+/* ---------- Başlıq ---------- */
+.an-basliq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.an-basliq h1 { font-size: 24px; }
+.an-meta { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; }
+.an-geri { margin-left: auto; color: var(--metn); }
+.an-duymeler { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.an { display: flex; flex-direction: column; gap: 14px; }
+.an [hidden] { display: none !important; } /* .btn display-i hidden atributunu üstələməsin */
+.an-mezmun { display: flex; flex-direction: column; gap: 14px; }
+.an-arali { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
+.an-link {
+  padding: 0; border: 0; background: none; color: var(--metn); font: inherit; font-size: 13px;
+  text-decoration: underline; cursor: pointer;
+}
+.an-blok { display: block; }
+.an-musbet { color: var(--yasil-metn); font-weight: 700; }
+.an-menfi { color: var(--qirmizi); font-weight: 700; }
+.an-diqqet { color: var(--narinci-metn); }
+
+/* ---------- Filtrlər və cədvəllər ---------- */
+.an-suzgec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inp.an-axtar { width: 280px; }
+.an-suzgec .sel { max-width: 260px; }
+.an-yoxla {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--duyme); padding: 0 12px;
+  border: 1px solid var(--sahe-xett); border-radius: 8px; background: #fff; cursor: pointer;
+}
+.an-vaxt-etiket { display: inline-flex; align-items: center; gap: 6px; color: var(--zeif); font-size: 13px; }
+.inp.an-vaxt-sahe { width: auto; }
+.inp.an-tarix { width: auto; }
+.an-cedvel { padding: 0; overflow-x: auto; }
+.an-cedvel-ic { overflow-x: auto; }
+.an-cedvel tr.an-asagi td { background: #fdf3f2; }
+.an-kod { font-weight: 700; color: var(--metn); }
+.an-alt-setir { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--zeif); font-size: 13px; }
+.an-hereketler td { vertical-align: top; }
+.an-vaxt { white-space: nowrap; }
+.an-qeyd { max-width: 260px; color: var(--zeif); }
+.an-hereketler tr.an-vurgu td { background: #fff7ec; }
+
+/* ---------- EK08 · Hərəkət ---------- */
+.an-tablar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--xett); }
+button.tab { border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; }
+button.tab.on { border-bottom-color: var(--esas); }
+.an-iki { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.an-iki > * { min-width: 0; }
+.an-forma { flex: 1 1 440px; max-width: 600px; }
+.an-sag { flex: 1 1 420px; gap: 14px; }
+@media (max-width: 960px) {
+  .an-forma, .an-sag { flex: 1 1 100%; max-width: none; }
+}
+.an-sahe { gap: 4px; }
+.sel.an-genis { width: 100%; }
+.inp.an-miqdar { width: 110px; }
+.an-miqdar-setir { align-items: flex-end; gap: 16px; }
+.an-qaliq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding-bottom: 10px; }
+.an-sabit { display: block; padding: 8px 10px; border-radius: 8px; background: #f4f2ed; }
+.an-ipucu { margin: 0; }
+.an-kod-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.an-kodlar { display: flex; flex-direction: column; gap: 10px; }
+.an-isler { gap: 6px; }
+.an-is {
+  display: block; padding: 8px 10px; border: 1px solid var(--xett); border-radius: 8px;
+  color: var(--metn); text-decoration: none;
+}
+.an-is:hover { border-color: var(--esas); }
+.an-uc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; }
+.an-hisse-basliq { display: flex; flex-direction: column; gap: 10px; }
+.an-hisse-melumat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) {
+  .an-hisse-melumat, .an-uc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- F5 · Hesabat ---------- */
+.an-hesabat-kart { gap: 10px; }
+.an-tarixler { gap: 10px; }
+.an-serfiyyat tr.an-qrup td { background: #f8f6f2; border-top: 1px solid var(--xett); }
+
+@media print {
+  .hd, .kecid, .an-duymeler, .an-tablar, .mesajlar, .btn, .an-link { display: none !important; }
+  body { background: #fff; }
+  .card { border-color: #bbb; break-inside: avoid; }
+  .an-cedvel, .an-cedvel-ic { overflow: visible; }
+}

@@ -1,0 +1,130 @@
+{#- C7 · Komponentlər səhifəsi (T5): yeni ekran yazarkən hazır HTML-i buradan götürün.
+    Yalnız inkişaf üçündür; marşrutu qoşsanız, təqdimatdan əvvəl çıxarın. -#}
+{% extends "base.html" %}
+{% from "_makrolar.html" import nasazliq_statusu, dayanma_nisani, qaliq_nisani, zona_veziyyeti, gigiyena %}
+
+{% block title %}Komponentlər · {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="setir" style="justify-content:space-between">
+  <h1>Komponentlər</h1>
+  <span class="mut">C7 · base.html və main.css ilə qurulub</span>
+</div>
+
+<div class="izgara">
+  <section class="card sutun">
+    <h2 class="k">Düymələr</h2>
+    <div class="setir">
+      <button class="btn p" type="button">Yadda saxla</button>
+      <button class="btn" type="button">Ləğv et</button>
+      <button class="btn s" type="button">Bitir</button>
+      <button class="btn" type="button" aria-disabled="true">Gözləyin</button>
+    </div>
+    <button class="btn p lg genis" type="button">Postu qəbul etdim</button>
+  </section>
+
+  <section class="card sutun">
+    <h2 class="k">Statuslar (_makrolar.html)</h2>
+    <div class="setir">
+      {{ nasazliq_statusu('aciq') }} {{ nasazliq_statusu('qebul') }} {{ nasazliq_statusu('icrada') }} {{ nasazliq_statusu('baglandi') }}
+    </div>
+    <div class="setir">
+      {{ dayanma_nisani(12) }} {{ qaliq_nisani(1, 2) }} {{ qaliq_nisani(2, 2) }} {{ qaliq_nisani(5, 2) }}
+    </div>
+    <div class="setir"><span class="chip c-k">OPER · yalnız öz postu</span><span class="chip c-d">Növbə 1</span></div>
+  </section>
+
+  <section class="card sutun">
+    <h2 class="k">Sahələr</h2>
+    <div>
+      <label class="lbl" for="n-qurgu">Qurğu *</label>
+      <select class="sel genis" id="n-qurgu"><option>Z05-KON-01 Konş</option><option>Z06-TMP-01 Temperləyici</option></select>
+    </div>
+    <div>
+      <label class="lbl" for="n-qeyd">Nə gördünüz? *</label>
+      <textarea class="inp" id="n-qeyd" aria-invalid="true">Kəmər</textarea>
+      <span class="sm" style="color:var(--qirmizi)">Ən azı 10 simvol yazın.</span>
+    </div>
+  </section>
+</div>
+
+<section class="card sutun">
+  <h2 class="k">Bildirişlər (flash)</h2>
+  <div class="bildirisler">
+    <div class="bildiris bildiris--ugur" role="status">Nasazlıq #418 bağlandı.</div>
+    <div class="bildiris bildiris--xeberdarliq" role="status">SP-RUL-0003 qalığı minimumdan aşağı düşdü.</div>
+    <div class="bildiris bildiris--xeta" role="alert">Forma saxlanmadı: məcburi sahələr boşdur.</div>
+    <div class="bildiris bildiris--info" role="status">Növbə 15:00-da dəyişir.</div>
+  </div>
+</section>
+
+<div class="izgara">
+  <section class="card sutun">
+    <h2 class="k">Çeklist (planşet)</h2>
+    <div class="ci"><span style="flex:1">Qoruyucu örtüklər yerindədir</span>
+      <div class="setir" style="gap:6px"><button class="yn" type="button" aria-pressed="true">Bəli</button><button class="yn" type="button" aria-pressed="false">Yox</button></div></div>
+    <div class="ci"><span style="flex:1">Allergen təmizləməsini laborant təsdiqləyib</span>
+      <div class="setir" style="gap:6px"><button class="yn" type="button" aria-pressed="false">Bəli</button><button class="yn" type="button" aria-pressed="true">Yox</button></div></div>
+    <div class="setir" style="gap:6px">
+      <button class="tb" type="button" aria-pressed="false">Özüm düzəltdim</button>
+      <button class="tb" type="button" aria-pressed="false">Nasazlıq açıram</button>
+      <button class="tb" type="button" aria-pressed="true">Növbə rəisinə dedim</button>
+    </div>
+  </section>
+
+  <section class="card sutun">
+    <h2 class="k">Seçim: post, kart, seqment</h2>
+    <div class="setir" style="gap:8px">
+      <button class="post" type="button" aria-pressed="true"><span>P04 Konşlama</span><span class="sm">Z05 · qəbul gözləyir</span></button>
+      <button class="post" type="button" aria-pressed="false"><span>P05 Temperləmə</span><span class="sm">Z06, Z07</span></button>
+    </div>
+    <div class="setir" style="gap:8px">
+      <button class="tile" type="button" aria-pressed="true"><span>Reduktor</span><span class="sm">Z05-KON-01-GB01</span></button>
+      <button class="tile" type="button" aria-pressed="false"><span>Bilmirəm</span><span class="sm">rəis müəyyən edir</span></button>
+    </div>
+    <div role="group" aria-label="Görünüş"><button class="seg" type="button" aria-pressed="true">Vəziyyət</button><button class="seg" type="button" aria-pressed="false">Gigiyena sinfi</button></div>
+  </section>
+</div>
+
+<section class="card sutun">
+  <div class="setir" style="justify-content:space-between">
+    <h2 class="k">Cədvəl</h2>
+    <nav class="setir" style="gap:0" aria-label="Sekmələr"><a class="tab" href="#" aria-current="page">Açıq</a><a class="tab" href="#">Bağlanmış</a></nav>
+  </div>
+  <div class="cedvel-qutu">
+    <table class="t">
+      <thead><tr><th>№</th><th>Qurğu</th><th>Status</th><th>Dayanma</th><th class="n">Qalıq</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>#418</td><td>Z05-KON-01 Konş · reduktor</td><td>{{ nasazliq_statusu('aciq') }}</td><td>{{ dayanma_nisani(12) }}</td><td class="n">1 {{ qaliq_nisani(1, 2) }}</td><td><a class="btn s" href="#">Aç</a></td></tr>
+        <tr><td>#412</td><td>Z05-NAS-01 Kütlə nasosu</td><td>{{ nasazliq_statusu('icrada') }}</td><td class="mut">—</td><td class="n">4 {{ qaliq_nisani(4, 2) }}</td><td><a class="btn s" href="#">Aç</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card sutun">
+  <h2 class="k">Plan: zona rəngləri (EK10, D3)</h2>
+  <div class="izgara">
+    <div class="sutun">
+      <span class="lbl">Vəziyyət</span>
+      <div class="plan" style="height:150px">
+        <a class="z {{ zona_veziyyeti('normal') }}" href="#" style="left:12px;top:12px;width:120px;height:126px"><b>Z02 Təmizləmə, qovurma</b><span>45 m²</span></a>
+        <a class="z {{ zona_veziyyeti('nasazliq') }}" href="#" style="left:144px;top:12px;width:120px;height:126px"><b>Z05 Konşlama</b><span>#412</span></a>
+        <a class="z {{ zona_veziyyeti('dayanma') }}" href="#" style="left:276px;top:12px;width:120px;height:126px"><b>Z06 Temperləmə</b><span>Dayanma · 12 dəq</span></a>
+        <span class="pd" style="left:236px;top:106px">P04</span>
+      </div>
+      <div class="leqend"><span><i class="zn"></i>Normal</span><span><i class="zo"></i>Açıq nasazlıq</span><span><i class="zr"></i>Dayanma</span><span><i class="zs"></i>Digər zona</span></div>
+    </div>
+    <div class="sutun">
+      <span class="lbl">Gigiyena sinfi</span>
+      <div class="plan" style="height:150px">
+        <a class="z {{ gigiyena('xam') }}" href="#" style="left:12px;top:12px;width:92px;height:126px"><b>Z01</b><span>xam</span></a>
+        <a class="z {{ gigiyena('təmiz') }}" href="#" style="left:112px;top:12px;width:92px;height:126px"><b>Z05</b><span>təmiz</span><span class="allergen">süd</span></a>
+        <a class="z {{ gigiyena('ümumi') }}" href="#" style="left:212px;top:12px;width:92px;height:126px"><b>Z16</b><span>ümumi</span></a>
+        <a class="z {{ gigiyena('tullantı') }}" href="#" style="left:312px;top:12px;width:92px;height:126px"><b>Z17</b><span>tullantı</span></a>
+      </div>
+      <div class="leqend"><span><i class="g-xam"></i>Xam</span><span><i class="g-temiz"></i>Təmiz</span><span><i class="g-umumi"></i>Ümumi</span><span><i class="g-tullanti"></i>Tullantı</span><span><span class="allergen">süd</span>Allergen</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

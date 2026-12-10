@@ -1,0 +1,5 @@
+# C6 test məlumatı — əsas bazaya idxal olunmur
+id;shift_id;veren_id;qebul_eden_id;son_mehsul;qeyd;vaxt
+1;1;2;3;tund;Növbə təhvil verildi;2026-12-05T15:00:00
+2;2;3;4;sudlu;Qaralama saxlanıldı;
+3;3;4;2;ag;Növbə qəbul edildi;2026-12-05T23:00:00

@@ -1,0 +1,903 @@
+openapi: 3.0.3
+info:
+  title: Chocolate Factory E4 Fault API
+  version: 1.0.0
+  description: |
+    E4 nasazlıq modulunun backend API-si. Bütün cavablar E1 ilə eyni
+    `{success, message, data}` formatındadır; xətalar
+    `{success: false, error: {code, message}}` şəklində qaytarılır.
+
+    Autentifikasiya Flask-Login sessiyası ilə aparılır. POST və PATCH
+    sorğularında `X-CSRF-Token` header-i və ya JSON gövdəsində `csrf_token`
+    sahəsi mütləqdir. Token: `GET /api/faults/csrf`.
+
+    Qeyd: mövcud sxemdə yalnız açılma (`opened_at`) və bağlanma
+    (`closed_at`) vaxtları saxlanılır. Qəbul və icraya başlama vaxtları
+    bazada saxlanmadığı üçün API-də göstərilmir.
+servers:
+  - url: /
+tags:
+  - name: Faults
+    description: Nasazlıq modulu — açma, yönləndirmə, qəbul, icra və bağlama.
+security:
+  - cookieAuth: []
+paths:
+  /api/faults/csrf:
+    get:
+      tags: [Faults]
+      operationId: getFaultCsrf
+      summary: CSRF token al
+      description: |
+        Cari sessiya üçün CSRF tokeni qaytarır. Texniki rolların növbə
+        moduluna girişi olmadığı üçün ayrıca endpoint tələb olunur.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Token uğurla qaytarıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          csrf_token:
+                            type: string
+                          header:
+                            type: string
+                            example: X-CSRF-Token
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/faults/options:
+    get:
+      tags: [Faults]
+      operationId: getFaultOptions
+      summary: Zona, qurğu və komponent seçimləri
+      description: |
+        Nasazlıq açarkən kaskad seçim üçün məlumat verir. `zone_code`
+        verildikdə həmin zonanın qurğuları, `equipment_tag` verildikdə
+        həmin qurğunun komponentləri qaytarılır.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: zone_code
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Zona kodu, məsələn `Z05`.
+        - name: equipment_tag
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Qurğu tag-i, məsələn `Z05-KON-01`.
+      responses:
+        '200':
+          description: Seçimlər qaytarıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          zones:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/ZoneOption'
+                          equipment:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/EquipmentOption'
+                          components:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/ComponentOption'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/faults/types:
+    get:
+      tags: [Faults]
+      operationId: listFaultTypes
+      summary: Nasazlıq kataloqu
+      description: |
+        `fault_types` cədvəlindən nasazlıq növlərini qaytarır. Növün
+        `target_role` sahəsi avtomatik yönləndirmə üçün istifadə olunur.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Komponent kateqoriyası, məsələn `Reduktor`.
+        - name: target_role
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/TargetRole'
+      responses:
+        '200':
+          description: Kataloq qaytarıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault_types:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/FaultType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/faults:
+    get:
+      tags: [Faults]
+      operationId: listFaults
+      summary: Nasazlıq siyahısı
+      description: |
+        Rol və obyekt səviyyəli səlahiyyətlərə uyğun nasazlıq siyahısı.
+        Filtrlər istifadəçinin görə bildiyi nasazlıqları genişləndirmir.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            example: open,accepted
+          description: Vergüllə ayrılmış API statusları.
+        - name: zone_code
+          in: query
+          schema:
+            type: string
+        - name: equipment_tag
+          in: query
+          schema:
+            type: string
+        - name: component_tag
+          in: query
+          schema:
+            type: string
+        - name: fault_code
+          in: query
+          schema:
+            type: string
+        - name: target_role
+          in: query
+          schema:
+            $ref: '#/components/schemas/TargetRole'
+        - name: technician_id
+          in: query
+          schema:
+            type: integer
+        - name: has_downtime
+          in: query
+          schema:
+            type: boolean
+        - name: assigned_to_me
+          in: query
+          schema:
+            type: boolean
+        - name: reported_by_me
+          in: query
+          schema:
+            type: boolean
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: closed_since
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Yalnız bu vaxtdan sonra bağlanmış nasazlıqlar.
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Siyahı qaytarıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FaultList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Faults]
+      operationId: createFault
+      summary: Nasazlıq yarat
+      description: |
+        Yeni nasazlıq açır. Zona, qurğu və nasazlıq növü mövcud olmalıdır;
+        qurğu zonaya, komponent isə qurğuya aid olmalıdır. Komponent
+        seçilməzsə “bilmirəm” variantı kimi `null` göndərilir.
+      security:
+        - cookieAuth: []
+        - csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaultCreateRequest'
+      responses:
+        '201':
+          description: Nasazlıq yaradıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault:
+                            $ref: '#/components/schemas/Fault'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/faults/my-jobs:
+    get:
+      tags: [Faults]
+      operationId: listMyJobs
+      summary: Mənim işlərim
+      description: |
+        Texnik üçün ona təyin edilmiş və ixtisasına yönləndirilmiş açıq
+        işlər; operator üçün öz bildirdikləri və etibarlı müəyyən edilmiş
+        postuna aid işlər; laborant üçün yalnız öz bildirdikləri.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: İşlər qaytarıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FaultList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/faults/{fault_id}:
+    get:
+      tags: [Faults]
+      operationId: getFault
+      summary: Nasazlıq detalları
+      description: |
+        Tək nasazlığın kartını qaytarır. Obyekt səviyyəli səlahiyyət
+        yoxlanılır; görə bilmədiyi nasazlıq üçün 403 qaytarılır.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FaultId'
+      responses:
+        '200':
+          description: Nasazlıq qaytarıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault:
+                            $ref: '#/components/schemas/Fault'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+  /api/faults/{fault_id}/accept:
+    post:
+      tags: [Faults]
+      operationId: acceptFault
+      summary: Nasazlığı qəbul et
+      description: |
+        Yalnız nasazlığın `target_role` ixtisasına uyğun aktiv texnik
+        qəbul edə bilər. Status `open` → `accepted` keçir. Atomik şərtli
+        UPDATE sayəsində iki texnik eyni nasazlığı qəbul edə bilməz.
+      security:
+        - cookieAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/FaultId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                csrf_token:
+                  type: string
+      responses:
+        '200':
+          description: Nasazlıq qəbul edildi.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault:
+                            $ref: '#/components/schemas/Fault'
+        '400':
+          description: CSRF tokeni yoxdur və ya yanlışdır.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  
+  /api/faults/{fault_id}/start:
+    post:
+      tags: [Faults]
+      operationId: startFault
+      summary: İcraya başla
+      description: |
+        Yalnız nasazlığı qəbul etmiş texnik icraya başlaya bilər.
+        Status `accepted` → `in_progress`. Yanlış status keçidi 409 verir.
+      security:
+        - cookieAuth: []
+          csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/FaultId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                csrf_token:
+                  type: string
+      responses:
+        '200':
+          description: İcra başladı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault:
+                            $ref: '#/components/schemas/Fault'
+        '400':
+          description: CSRF tokeni yoxdur və ya yanlışdır.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/faults/{fault_id}/close:
+    post:
+      tags: [Faults]
+      operationId: closeFault
+      summary: Nasazlığı bağla
+      description: |
+        Yalnız təyin edilmiş texnik bağlaya bilər. `cause` və
+        `work_performed` boş ola bilməz. Dayanma varsa ilkin müddət
+        açılma vaxtından hesablanır və texnik düzəldə bilər; dayanma
+        yoxdursa `downtime_minutes` 0 olur. Status
+        `in_progress` → `closed`.
+      security:
+        - cookieAuth: []
+        - csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/FaultId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaultCloseRequest'
+      responses:
+        '200':
+          description: Nasazlıq bağlandı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault:
+                            $ref: '#/components/schemas/Fault'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/faults/{fault_id}/component:
+    patch:
+      tags: [Faults]
+      operationId: setFaultComponent
+      summary: Komponenti müəyyənləşdir
+      description: |
+        Yalnız növbə rəisi (`NOV_REIS`) açıq nasazlıqda “bilmirəm”
+        komponentini müəyyənləşdirə bilər. Komponent qurğuya və nasazlıq
+        növünün kateqoriyasına uyğun olmalıdır.
+      security:
+        - cookieAuth: []
+        - csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/FaultId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentUpdateRequest'
+      responses:
+        '200':
+          description: Komponent müəyyənləşdirildi.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault:
+                            $ref: '#/components/schemas/Fault'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/faults/{fault_id}/assign:
+    post:
+      tags: [Faults]
+      operationId: assignFault
+      summary: Nasazlığı ötür
+      description: |
+        Yalnız növbə rəisi açıq nasazlığın növünü və/və ya konkret
+        texnikini dəyişə bilər. Mövcud sxemdə ötürməni kimin və nə vaxt
+        etdiyi saxlanıla bilmədiyi üçün status dəyişdirilmir və audit
+        qeydi yaradılmır.
+      security:
+        - cookieAuth: []
+        - csrfToken: []
+      parameters:
+        - $ref: '#/components/parameters/FaultId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaultAssignRequest'
+      responses:
+        '200':
+          description: Nasazlıq ötürüldü.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          fault:
+                            $ref: '#/components/schemas/Fault'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Flask-Login sessiya cookie-si. Əvvəlcə `/login` ilə daxil olun.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Sessiya əsaslı CSRF tokeni. `GET /api/faults/csrf` ilə alınır.
+
+  parameters:
+    FaultId:
+      name: fault_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+      description: Nasazlığın `id` dəyəri.
+
+  schemas:
+    TargetRole:
+      type: string
+      enum: [ELEKTRIK, AVTOMAT, MEXANIK]
+    FaultStatus:
+      type: string
+      enum: [open, accepted, in_progress, closed]
+    SuccessEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Əməliyyat uğurla tamamlandı.
+        data:
+          type: object
+    ErrorEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Məlumat düzgün deyil.
+            details:
+              nullable: true
+    ZoneOption:
+      type: object
+      properties:
+        code:
+          type: string
+          example: Z05
+        name:
+          type: string
+          example: Qarışdırma zonası
+    EquipmentOption:
+      type: object
+      properties:
+        tag:
+          type: string
+          example: Z05-KON-01
+        name:
+          type: string
+        zone_code:
+          type: string
+          example: Z05
+        type:
+          type: string
+        criticality:
+          type: string
+    ComponentOption:
+      type: object
+      properties:
+        tag:
+          type: string
+          example: Z05-KON-01-GB01
+        name:
+          type: string
+        equipment_tag:
+          type: string
+          example: Z05-KON-01
+        category:
+          type: string
+          example: Reduktor
+        spare_part_code:
+          type: string
+          nullable: true
+    FaultType:
+      type: object
+      properties:
+        code:
+          type: string
+          example: NZ-RED-01
+        category:
+          type: string
+          example: Reduktor
+        name:
+          type: string
+          example: Səs, titrəmə
+        symptom:
+          type: string
+        target_role:
+          $ref: '#/components/schemas/TargetRole'
+        source:
+          type: string
+          nullable: true
+    UserBrief:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: integer
+        login:
+          type: string
+        name:
+          type: string
+        role_code:
+          type: string
+        brigade:
+          type: string
+    Fault:
+      type: object
+      properties:
+        id:
+          type: integer
+        zone_code:
+          type: string
+          example: Z05
+        equipment_tag:
+          type: string
+          example: Z05-KON-01
+        component_tag:
+          type: string
+          nullable: true
+          example: Z05-KON-01-GB01
+        fault_code:
+          type: string
+          example: NZ-RED-01
+        fault_type_name:
+          type: string
+          example: Səs, titrəmə
+        category:
+          type: string
+          example: Reduktor
+        description:
+          type: string
+          example: Reduktorda qeyri-adi səs müşahidə olunur.
+        status:
+          $ref: '#/components/schemas/FaultStatus'
+        has_downtime:
+          type: boolean
+        downtime_minutes:
+          type: integer
+          nullable: true
+        target_role:
+          $ref: '#/components/schemas/TargetRole'
+        opened_by:
+          $ref: '#/components/schemas/UserBrief'
+        assigned_to:
+          $ref: '#/components/schemas/UserBrief'
+        cause:
+          type: string
+          nullable: true
+        work_performed:
+          type: string
+          nullable: true
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+    FaultList:
+      type: object
+      properties:
+        faults:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fault'
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+    FaultCreateRequest:
+      type: object
+      required: [zone_code, equipment_tag, fault_code, description, has_downtime]
+      properties:
+        zone_code:
+          type: string
+          example: Z05
+        equipment_tag:
+          type: string
+          example: Z05-KON-01
+        component_tag:
+          type: string
+          nullable: true
+          example: Z05-KON-01-GB01
+        fault_code:
+          type: string
+          example: NZ-RED-01
+        description:
+          type: string
+          example: Reduktorda qeyri-adi səs müşahidə olunur.
+        has_downtime:
+          type: boolean
+          example: true
+        shift_check_id:
+          type: integer
+          nullable: true
+        csrf_token:
+          type: string
+    FaultCloseRequest:
+      type: object
+      required: [cause, work_performed]
+      properties:
+        cause:
+          type: string
+          example: Reduktorun daxili hissəsində aşınma.
+        work_performed:
+          type: string
+          example: Nasaz hissə dəyişdirildi.
+        downtime_minutes:
+          type: integer
+          minimum: 0
+          nullable: true
+          example: 12
+        csrf_token:
+          type: string
+    ComponentUpdateRequest:
+      type: object
+      required: [component_tag]
+      properties:
+        component_tag:
+          type: string
+          example: Z05-KON-01-GB01
+        csrf_token:
+          type: string
+    FaultAssignRequest:
+      type: object
+      properties:
+        fault_code:
+          type: string
+          example: NZ-RED-01
+        technician_id:
+          type: integer
+          nullable: true
+        csrf_token:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Sorğu və ya validasiya xətası.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: Autentifikasiya tələb olunur.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: Bu əməliyyat üçün səlahiyyət yoxdur.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Obyekt tapılmadı.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: Status və ya eşzamanlılıq konflikti.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'

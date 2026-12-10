@@ -1,0 +1,10 @@
+rol,novbe,nasazliq,is_jurnali,anbar,struktur,istifadeciler
+BAS_MUH,O,O,O,O,O,O
+NOV_REIS,T,Y,O,O,O,-
+OPER,Y,Y,Y,-,O,-
+ELEKTRIK,-,Y,Y,Y,O,-
+AVTOMAT,-,Y,Y,Y,O,-
+MEXANIK,-,Y,Y,Y,O,-
+ANBARDAR,-,-,-,Y,O,-
+LABORANT,-,Y,T,-,O,-
+ADMIN,-,-,-,-,O,Y

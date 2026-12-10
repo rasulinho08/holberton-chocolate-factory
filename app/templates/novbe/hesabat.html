@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Növbə hesabatı · {{ super() }}{% endblock %}
+
+{% block head %}
+<style>
+  .hesabat-wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px; }
+  .hesabat-panel { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .hesabat-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .hesabat-kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .hesabat-kart { border: 1px solid #d5dbd7; border-radius: 8px; padding: 12px 14px; background: #fff; }
+  .hesabat-kart .etiket { font-size: 13px; color: #5a655f; }
+  .hesabat-kart .deyer { font-size: 20px; font-weight: 600; margin-top: 4px; }
+  .hesabat-bolme { margin-bottom: 24px; }
+  .hesabat-bolme h2 { font-size: 18px; margin-bottom: 10px; }
+  table.hesabat-cedvel { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.hesabat-cedvel th, table.hesabat-cedvel td { border: 1px solid #d5dbd7; padding: 8px 10px; text-align: left; }
+  table.hesabat-cedvel th { background: #f4f6f5; font-weight: 600; }
+  .duyme { padding: 8px 14px; border-radius: 6px; border: 1px solid #2f6b3a; background: #2f6b3a; color: #fff; cursor: pointer; font-size: 14px; }
+  .duyme--ikinci { background: #fff; color: #18201c; border-color: #bcc4bf; }
+
+  @media print {
+    .hd, .hesabat-panel .no-print, .no-print, .kecid { display: none !important; }
+    .mezmun { margin: 0 !important; padding: 0 !important; }
+    .hesabat-wrap { max-width: 100%; padding: 0; }
+    .hesabat-kart { break-inside: avoid; border-color: #999; }
+    table.hesabat-cedvel th, table.hesabat-cedvel td { border-color: #999; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hesabat-wrap">
+  <div class="hesabat-panel">
+    <div>
+      <h1>Növbə hesabatı</h1>
+      {% if novbe %}
+        <p class="mut">
+          Növbə №{{ novbe.id }} · Briqada {{ novbe.briqada }}
+          {% if pencere %}· {{ pencere[0] }} ({{ pencere[1] }}){% endif %}
+          · Status: {{ novbe.status }}
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="no-print">
+      <form class="hesabat-form" method="get" action="{{ url_for('novbe.hesabat') }}">
+        <label for="novbe_id">Növbə:</label>
+        <select id="novbe_id" name="novbe_id">
+          {% for n in novbeler %}
+            <option value="{{ n.id }}" {% if novbe and n.id == novbe.id %}selected{% endif %}>
+              №{{ n.id }} — Briqada {{ n.briqada }} ({{ n.status }})
+            </option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="duyme duyme--ikinci">Göstər</button>
+        <button type="button" class="duyme" onclick="window.print()">Çap et</button>
+      </form>
+    </div>
+  </div>
+
+  {% if not novbe %}
+    <p>Hesabat göstərmək üçün bazada növbə qeydi tapılmadı.</p>
+  {% else %}
+    <div class="hesabat-kartlar">
+      <div class="hesabat-kart">
+        <div class="etiket">Növbə rəisi</div>
+        <div class="deyer">{{ novbe.reis_adi or ("İstifadəçi #" ~ novbe.novbe_reisi_id) }}</div>
+      </div>
+      <div class="hesabat-kart">
+        <div class="etiket">İstehsal cəmi</div>
+        <div class="deyer">{{ "%.2f"|format(istehsal_cemi) }} kq</div>
+      </div>
+      <div class="hesabat-kart">
+        <div class="etiket">Nasazlıqların sayı</div>
+        <div class="deyer">{{ nasazliqlar|length }}</div>
+      </div>
+      <div class="hesabat-kart">
+        <div class="etiket">İş jurnalı qeydləri</div>
+        <div class="deyer">{{ is_jurnali|length }}</div>
+      </div>
+    </div>
+
+    <section class="hesabat-bolme">
+      <h2>Növbə vaxtı və təhvil</h2>
+      <table class="hesabat-cedvel">
+        <tr>
+          <th>Başlama</th>
+          <td>{{ novbe.baslama }}</td>
+          <th>Bitmə</th>
+          <td>{{ novbe.bitme or "—" }}</td>
+        </tr>
+        {% if tehvil %}
+        <tr>
+          <th>Təhvil verən</th>
+          <td>{{ tehvil.veren_adi or ("#" ~ tehvil.veren_id) }}</td>
+          <th>Qəbul edən</th>
+          <td>{{ tehvil.qebul_eden_adi or (tehvil.qebul_eden_id and ("#" ~ tehvil.qebul_eden_id)) or "—" }}</td>
+        </tr>
+        <tr>
+          <th>Son məhsul</th>
+          <td>{{ tehvil.son_mehsul }}</td>
+          <th>Təhvil qeydi</th>
+          <td>{{ tehvil.qeyd or "—" }}</td>
+        </tr>
+        {% endif %}
+      </table>
+    </section>
+
+    <section class="hesabat-bolme">
+      <h2>İstehsal (kq)</h2>
+      {% if istehsal %}
+        <table class="hesabat-cedvel">
+          <thead>
+            <tr><th>Məhsul</th><th>Miqdar (kq)</th></tr>
+          </thead>
+          <tbody>
+            {% for i in istehsal %}
+              <tr><td>{{ i.mehsul }}</td><td>{{ i.miqdar_kq }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="mut">Bu növbə üçün istehsal qeydi daxil edilməyib.</p>
+      {% endif %}
+    </section>
+
+    <section class="hesabat-bolme">
+      <h2>Nasazlıqlar</h2>
+      {% if nasazliqlar %}
+        <table class="hesabat-cedvel">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Qurğu</th>
+              <th>Növ</th>
+              <th>Status</th>
+              <th>Dayanma (dəq)</th>
+              <th>Təsvir / Səbəb</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in nasazliqlar %}
+              <tr>
+                <td>#{{ f.id }}</td>
+                <td>{{ f.qurgu_tag }}{% if f.qurgu_adi %} — {{ f.qurgu_adi }}{% endif %}</td>
+                <td>{{ f.nov_adi or f.nov_kodu }}</td>
+                <td>{{ f.status }}</td>
+                <td>{{ f.dayanma_deq if f.dayanma_deq is not none else "—" }}</td>
+                <td>{{ f.sebeb or f.tesvir }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="mut">Bu növbə aralığında nasazlıq qeydə alınmayıb.</p>
+      {% endif %}
+    </section>
+
+    <section class="hesabat-bolme">
+      <h2>İş jurnalı</h2>
+      {% if is_jurnali %}
+        <table class="hesabat-cedvel">
+          <thead>
+            <tr>
+              <th>Qurğu</th>
+              <th>İş</th>
+              <th>Status</th>
+              <th>İcraçı</th>
+              <th>Qeyd</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for w in is_jurnali %}
+              <tr>
+                <td>{{ w.qurgu_tag }}</td>
+                <td>{{ w["is"] }}</td>
+                <td>{{ w.status }}</td>
+                <td>{{ w.istifadeci_adi or ("#" ~ w.user_id) }}</td>
+                <td>{{ w.qeyd or "—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="mut">Bu növbə üçün iş jurnalı qeydi yoxdur.</p>
+      {% endif %}
+    </section>
+
+    <section class="hesabat-bolme">
+      <h2>Çeklist qeydləri</h2>
+      {% if ceklistler %}
+        <table class="hesabat-cedvel">
+          <thead>
+            <tr>
+              <th>Post</th>
+              <th>Bənd</th>
+              <th>Cavab</th>
+              <th>Tədbir</th>
+              <th>Qeyd</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in ceklistler %}
+              <tr>
+                <td>{{ c.post_adi or c.post_kodu }}</td>
+                <td>{{ c.bend_metni or ("#" ~ c.bend_id) }}</td>
+                <td>{{ c.cavab }}</td>
+                <td>{{ c.tedbir or "—" }}</td>
+                <td>{{ c.qeyd or c.reis_qeyd or "—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="mut">Bu növbə üçün çeklist cavabı yoxdur.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{
+  "repeating_fault": {
+    "window_days": 7,
+    "min_count": 3,
+    "rationale": "Ilkin texniki təklif: eyni qurğuda 7 gün ərzində 3 və daha çox nasazlıq sistematik problemi göstərir. Bu hədəf qrup tərəfindən hələ yazılı şəkildə təsdiqlənməyib."
+  },
+  "low_stock": {
+    "rule": "qaliq < min_qaliq (strict less-than)",
+    "rationale": "spare_parts.min_qaliq sütunundan estación. Qalıq minimuma bərabərdirsə xəbərdarlıq yaranmur (E6 davranışına uyğun). Bu hədəf qrup tərəfindən hələ yazılı şəkildə təsdiqlənməyib."
+  },
+  "overdue_handover": {
+    "grace_minutes": 30,
+    "shift_duration_hours": 8,
+    "rationale": "docs/03_novbe_rejimi.md: hər növbə 8 saatdır. Planlı bitmə = baslama + 8 saat; planlı bitmədən 30 dəqiqə sonra xəbərdarlıq yaradılır. Bu hədəf qrup tərəfindən hələ yazılı şəkildə təsdiqlənməyib."
+  },
+  "_status": "proposed"
+}

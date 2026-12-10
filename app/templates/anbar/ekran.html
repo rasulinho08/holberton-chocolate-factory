@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{#- E5, E6, F5 · Anbar ekranları: EK07 qalıqlar, EK08 hərəkət, anbar hesabatı.
+    Ekranı app/static/js/anbar.js anbar API-sindən qurur (app/stock.py, docs/anbar_e5_e6_f5.md).
+    anbar.py verir: basliq, ekran, melumat. -#}
+{% block title %}{{ basliq }} · {{ super() }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/anbar.css') }}">{% endblock %}
+{% block content %}
+<div class="an-basliq">
+  <h1 id="anbar-basliq">{{ basliq }}</h1>
+  <div class="an-meta" id="anbar-meta"></div>
+  <div class="an-duymeler">
+    {% if ekran == "qaliqlar" %}
+      {% if melumat.rol in ("ANBARDAR", "BAS_MUH", "NOV_REIS") %}
+      <a class="btn" href="{{ url_for('anbar.hesabat') }}">Hesabat</a>
+      {% endif %}
+      <a class="btn" href="{{ url_for('anbar.hereket', sekme='tarixce') }}">Hərəkət tarixçəsi</a>
+      {% if melumat.anbardar %}
+      <a class="btn" href="{{ url_for('anbar.hereket', sekme='duzelis') }}">İnventarizasiya düzəlişi</a>
+      <a class="btn p" href="{{ url_for('anbar.hereket', sekme='medaxil') }}">+ Mədaxil</a>
+      {% endif %}
+    {% elif ekran == "hesabat" %}
+      <button type="button" class="btn" id="cap-et">Çap et</button>
+      <a class="btn" href="{{ url_for('anbar.qaliqlar') }}">Qalıqlar</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('anbar.qaliqlar') }}">Qalıqlar</a>
+    {% endif %}
+  </div>
+</div>
+
+<div id="anbar" class="an" data-ekran="{{ ekran }}">
+  <p class="mut">Yüklənir…</p>
+</div>
+<noscript><div class="bildiris bildiris--xeta">Bu səhifə JavaScript ilə işləyir. Brauzerdə JavaScript-i yandırın.</div></noscript>
+<script type="application/json" id="anbar-melumat">{{ melumat|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ortaq.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/anbar.js') }}" defer></script>
+{% endblock %}

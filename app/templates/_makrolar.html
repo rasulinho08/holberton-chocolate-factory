@@ -1,0 +1,41 @@
+{#- C7 · Hazır parçalar (T5): status rəngləri bütün ekranlarda eyni olsun deyə.
+    İstifadə:
+      {% from "_makrolar.html" import nasazliq_statusu, dayanma_nisani, qaliq_nisani, zona_veziyyeti, gigiyena %}
+      {{ nasazliq_statusu(n.status) }}
+      <a class="z {{ zona_veziyyeti(z.veziyyet) }}" ...>
+    Rənglər: README, bölmə 2. -#}
+
+{#- Nasazlığın statusu: açıq — narıncı, qəbul edildi və icrada — mavi, bağlandı — boz.
+    Bazada həm ASCII kod (aciq, qebul, icrada, baglandi), həm də yazılış (Açıq, ...) ola bilər. -#}
+{% macro nasazliq_statusu(status) -%}
+  {%- set x = {
+      'aciq': ('c-o', 'Açıq'), 'Açıq': ('c-o', 'Açıq'),
+      'qebul': ('c-b', 'Qəbul edildi'), 'qebul_edildi': ('c-b', 'Qəbul edildi'), 'Qəbul edildi': ('c-b', 'Qəbul edildi'),
+      'icrada': ('c-b', 'İcrada'), 'İcrada': ('c-b', 'İcrada'),
+      'baglandi': ('c-g', 'Bağlandı'), 'Bağlandı': ('c-g', 'Bağlandı'),
+    }.get(status, ('c-g', status)) -%}
+  <span class="chip {{ x[0] }}">{{ x[1] }}</span>
+{%- endmacro %}
+
+{#- Dayanma həmişə qırmızıdır; müddət dəqiqə ilə. -#}
+{% macro dayanma_nisani(deqiqe=None) -%}
+  <span class="chip c-r">Dayanma{% if deqiqe is not none %} · {{ deqiqe }} dəq{% endif %}</span>
+{%- endmacro %}
+
+{#- Anbar qalığı: minimumdan aşağı — qırmızı, düz minimumda — narıncı, qalan hal — yaşıl. -#}
+{% macro qaliq_nisani(qaliq, minimum) -%}
+  {%- if qaliq < minimum -%}<span class="chip c-r">Minimumdan aşağı</span>
+  {%- elif qaliq == minimum -%}<span class="chip c-o">Minimumda</span>
+  {%- else -%}<span class="chip c-ok">Normal</span>{%- endif -%}
+{%- endmacro %}
+
+{#- Planda zonanın vəziyyəti (EK10 “Vəziyyət”): normal — yaşıl, açıq nasazlıq — narıncı, dayanma — qırmızı.
+    Sinif adını qaytarır: zn, zo, zr; istehsal zonası olmayanlar üçün zs. -#}
+{% macro zona_veziyyeti(veziyyet) -%}
+  {{- {'normal': 'zn', 'nasazliq': 'zo', 'dayanma': 'zr'}.get(veziyyet, 'zs') -}}
+{%- endmacro %}
+
+{#- Planda gigiyena sinfi (EK10 “Gigiyena sinfi”, B1-in 01_zonalar.csv dəyərləri). Sinif adını qaytarır. -#}
+{% macro gigiyena(sinif) -%}
+  {{- {'xam': 'g-xam', 'təmiz': 'g-temiz', 'ümumi': 'g-umumi', 'tullantı': 'g-tullanti'}.get(sinif, 'g-umumi') -}}
+{%- endmacro %}

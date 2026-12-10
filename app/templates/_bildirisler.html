@@ -1,0 +1,10 @@
+{#- C7 · flash() mesajları. Kateqoriyalar: xeta, ugur, xeberdarliq, info (Flask-ın error, success, warning, message adları da işləyir). -#}
+{% with mesajlar = get_flashed_messages(with_categories=true) %}
+{% if mesajlar %}
+<div class="bildirisler">
+  {% for kateqoriya, mesaj in mesajlar %}
+  <div class="bildiris bildiris--{{ kateqoriya }}" role="{{ 'alert' if kateqoriya in ('xeta', 'error', 'danger') else 'status' }}">{{ mesaj }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

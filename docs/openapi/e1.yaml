@@ -1,0 +1,481 @@
+openapi: 3.0.3
+info:
+  title: Chocolate Factory E1 Shift API
+  version: "1.0.0"
+  description: |
+    E1 növbə modulu backend API. Sessiya əsaslı autentifikasiya (Flask-Login) istifadə edir.
+    POST sorğularında CSRF tələb olunur: `X-CSRF-Token` header-i və ya JSON/body `csrf_token`.
+    Token almaq: GET /api/shifts/csrf (login olmuş sessiya ilə).
+servers:
+  - url: /
+tags:
+  - name: Shifts
+security:
+  - cookieAuth: []
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+  parameters:
+    PostCode:
+      name: post_code
+      in: path
+      required: true
+      description: Post kodu (məs. P01).
+      schema: { type: string }
+    CheckId:
+      name: check_id
+      in: path
+      required: true
+      description: Çəklist cavabının ID-si.
+      schema: { type: integer }
+    ShiftId:
+      name: shift_id
+      in: path
+      required: true
+      description: Növbənin ID-si.
+      schema: { type: integer }
+  schemas:
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string, example: Sorğu düzgün deyil. }
+    Ok:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string, example: Əməliyyat uğurla tamamlandı }
+        data: { type: object }
+    ShiftStatus:
+      type: string
+      enum: [receiving, open, handover_pending, closed]
+      description: Növbənin API statusu.
+    ProductType:
+      type: string
+      enum: [dark, milk, white]
+      description: Məhsul tipi.
+    ActionType:
+      type: string
+      enum: [self_resolved, reported_to_supervisor, fault_reported, reviewed]
+      description: Mənfi cavab üzrə tədbir.
+    AnswerType:
+      type: string
+      enum: [yes_no, numeric]
+      description: Çəklist bəndinin cavab tipi.
+    YesNoAnswer:
+      type: string
+      enum: [yes, no]
+      description: Bəli/Xeyr cavabı.
+    Shift:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        brigade: { type: string, example: A }
+        supervisor_id: { type: integer, example: 2 }
+        supervisor_name: { type: string, example: Növbə Rəisi A }
+        supervisor_login: { type: string, example: nov_reis_a }
+        supervisor_brigade: { type: string, example: A }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time, nullable: true }
+        status: { $ref: '#/components/schemas/ShiftStatus' }
+    ProductionRow:
+      type: object
+      required: [product, quantity_kg]
+      properties:
+        product: { $ref: '#/components/schemas/ProductType' }
+        quantity_kg: { type: number, minimum: 0, example: 20 }
+    DowntimeRow:
+      type: object
+      required: [reason, started_at, ended_at]
+      properties:
+        reason: { type: string, example: Qısa dayanma }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+    ChecklistAnswerInput:
+      type: object
+      required: [item_id, answer]
+      properties:
+        item_id: { type: integer, example: 1 }
+        answer:
+          oneOf:
+            - { $ref: '#/components/schemas/YesNoAnswer' }
+            - { type: number }
+            - { type: string }
+          description: "yes_no üçün yes/no; numeric üçün rəqəm."
+        note: { type: string, description: Mənfi cavab üçün qeyd. }
+        action: { $ref: '#/components/schemas/ActionType' }
+    ChecklistItem:
+      type: object
+      properties:
+        id: { type: integer }
+        post_code: { type: string }
+        order: { type: integer }
+        item_text: { type: string, description: Çəklist bəndinin mətni. }
+        answer_type: { $ref: '#/components/schemas/AnswerType' }
+        unit: { type: string, nullable: true }
+        existing_answer: { type: object, nullable: true }
+    Handover:
+      type: object
+      properties:
+        id: { type: integer }
+        shift_id: { type: integer }
+        submitted_by_id: { type: integer, nullable: true }
+        submitted_by: { type: object, nullable: true }
+        accepted_by_id: { type: integer, nullable: true }
+        accepted_by: { type: object, nullable: true }
+        last_product: { $ref: '#/components/schemas/ProductType' }
+        note: { type: string, nullable: true }
+        submitted_at: { type: string, format: date-time, nullable: true }
+        production:
+          type: array
+          items: { $ref: '#/components/schemas/ProductionRow' }
+        downtime_records:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              reason: { type: string }
+              started_at: { type: string, format: date-time }
+              ended_at: { type: string, format: date-time }
+    ShiftDetails:
+      type: object
+      properties:
+        shift: { $ref: '#/components/schemas/Shift' }
+        handover: { $ref: '#/components/schemas/Handover' }
+        open_faults: { type: array, items: { type: object } }
+        ongoing_work: { type: array, items: { type: object } }
+        pending_review_items: { type: array, items: { type: object } }
+paths:
+  /api/shifts/csrf:
+    get:
+      tags: [Shifts]
+      operationId: getShiftCsrfToken
+      summary: CSRF tokeni al
+      description: Login olmuş sessiya üçün CSRF token qaytarır.
+      responses:
+        '200':
+          description: CSRF token qaytarıldı.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+  /api/shifts/current:
+    get:
+      tags: [Shifts]
+      operationId: getCurrentShift
+      summary: Cari növbəni al
+      description: Cari istifadəçi üçün aktiv/cari növbəni qaytarır.
+      responses:
+        '200':
+          description: Cari növbə qaytarıldı.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+  /api/shifts/open:
+    post:
+      tags: [Shifts]
+      operationId: openShift
+      summary: Növbəni aç
+      description: Növbə rəisi öz briqadası üçün yeni növbə açır.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [brigade]
+              properties:
+                brigade: { type: string, example: A, description: Briqada kodu. }
+                started_at: { type: string, format: date-time, description: Növbənin başlama vaxtı. }
+                csrf_token: { type: string, description: Alternativ CSRF token. }
+            example: { brigade: A, csrf_token: TOKEN }
+      responses:
+        '201':
+          description: Növbə açıldı.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+              example:
+                success: true
+                message: Növbə açıldı.
+                data:
+                  shift:
+                    id: 1
+                    brigade: A
+                    supervisor_id: 2
+                    supervisor_login: nov_reis_a
+                    started_at: '2026-05-13T08:00:00+04:00'
+                    ended_at: null
+                    status: receiving
+  /api/shifts/posts:
+    get:
+      tags: [Shifts]
+      operationId: listShiftPosts
+      summary: Post siyahısını al
+      description: Növbə postlarını və mövcud növbəyə görə vəziyyətini qaytarır.
+      responses:
+        '200': { description: Post siyahısı qaytarıldı. }
+  /api/shifts/posts/select:
+    post:
+      tags: [Shifts]
+      operationId: selectShiftPost
+      summary: Post seç
+      description: Operator/növbə rəisi üçün post seçimini yoxlayır və kontekst qaytarır.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [post_code]
+              properties:
+                post_code: { type: string, example: P01 }
+                csrf_token: { type: string }
+            example: { post_code: P01, csrf_token: TOKEN }
+      responses:
+        '200': { description: Post seçimi qəbul edildi. }
+  /api/shifts/checklists/{post_code}:
+    get:
+      tags: [Shifts]
+      operationId: getShiftChecklist
+      summary: Post çeklistini al
+      description: Seçilmiş post üzrə çəklist bəndlərini və mövcud cavabları qaytarır.
+      parameters:
+        - $ref: '#/components/parameters/PostCode'
+      responses:
+        '200': { description: Çəklist qaytarıldı. }
+    post:
+      tags: [Shifts]
+      operationId: saveShiftChecklist
+      summary: Çəklist cavablarını saxla
+      description: Post üzrə çəklist cavablarını saxlayır və ya yeniləyir.
+      parameters:
+        - $ref: '#/components/parameters/PostCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items: { $ref: '#/components/schemas/ChecklistAnswerInput' }
+                csrf_token: { type: string }
+            example:
+              answers:
+                - item_id: 1
+                  answer: yes
+                - item_id: 2
+                  answer: no
+                  note: Avadanlıqda sızma var, operator yoxladı.
+                  action: reported_to_supervisor
+              csrf_token: TOKEN
+      responses:
+        '200': { description: Çəklist cavabları saxlanıldı. }
+  /api/shifts/posts/{post_code}/accept:
+    post:
+      tags: [Shifts]
+      operationId: acceptShiftPost
+      summary: Postu qəbul et
+      description: Post üzrə bütün çəklist tamamlandıqda post qəbulunu təsdiqləyir.
+      parameters:
+        - $ref: '#/components/parameters/PostCode'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                csrf_token: { type: string }
+            example: { csrf_token: TOKEN }
+      responses:
+        '200': { description: Post qəbulu qeyd alındı. }
+  /api/shifts/status:
+    get:
+      tags: [Shifts]
+      operationId: getShiftStatus
+      summary: Növbə statusunu al
+      description: Cari növbə üzrə postların vəziyyətini qaytarır.
+      responses:
+        '200': { description: Növbə statusu qaytarıldı. }
+  /api/shifts/pending-review:
+    get:
+      tags: [Shifts]
+      operationId: getPendingReviewItems
+      summary: Baxılmalı məsələləri al
+      description: Mənfi cavab verilmiş və növbə rəisinin baxışını gözləyən bəndləri qaytarır.
+      responses:
+        '200': { description: Baxılmalı məsələlər qaytarıldı. }
+  /api/shifts/checklists/{check_id}/review:
+    post:
+      tags: [Shifts]
+      operationId: reviewChecklistItem
+      summary: Çəklist məsələsinə baxıldı yaz
+      description: Növbə rəisi mənfi cavab üzrə baxış qeydini yazır.
+      parameters:
+        - $ref: '#/components/parameters/CheckId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [supervisor_note]
+              properties:
+                supervisor_note: { type: string, example: Baxıldı, problem aradan qaldırıldı. }
+                csrf_token: { type: string }
+            example:
+              supervisor_note: Baxıldı, problem aradan qaldırıldı.
+              csrf_token: TOKEN
+      responses:
+        '200': { description: Problem baxıldı kimi qeyd alındı. }
+  /api/shifts/handover:
+    get:
+      tags: [Shifts]
+      operationId: getHandover
+      summary: Təhvil məlumatını al
+      description: Cari növbənin təhvil məlumatlarını, açıq nasazlıqları və davam edən işləri qaytarır.
+      responses:
+        '200': { description: Təhvil məlumatı qaytarıldı. }
+  /api/shifts/handover/draft:
+    post:
+      tags: [Shifts]
+      operationId: saveHandoverDraft
+      summary: Təhvil qaralamasını saxla
+      description: Növbə rəisi təhvil məlumatlarını qaralama kimi saxlayır.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                last_product: { $ref: '#/components/schemas/ProductType' }
+                note: { type: string }
+                production:
+                  type: array
+                  items: { $ref: '#/components/schemas/ProductionRow' }
+                downtime_records:
+                  type: array
+                  items: { $ref: '#/components/schemas/DowntimeRow' }
+                csrf_token: { type: string }
+            example:
+              last_product: milk
+              note: Qaralama qeyd.
+              production:
+                - { product: dark, quantity_kg: 10 }
+                - { product: milk, quantity_kg: 20 }
+                - { product: white, quantity_kg: 0 }
+              downtime_records: []
+              csrf_token: TOKEN
+      responses:
+        '200': { description: Təhvil qaralaması saxlanıldı. }
+  /api/shifts/handover/submit:
+    post:
+      tags: [Shifts]
+      operationId: submitHandover
+      summary: Təhvili ver
+      description: Növbə rəisi növbəni təhvilə verir.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [last_product, note, production]
+              properties:
+                last_product: { $ref: '#/components/schemas/ProductType' }
+                note: { type: string, description: Növbəti növbəyə qeyd. }
+                production:
+                  type: array
+                  items: { $ref: '#/components/schemas/ProductionRow' }
+                downtime_records:
+                  type: array
+                  items: { $ref: '#/components/schemas/DowntimeRow' }
+                csrf_token: { type: string }
+            example:
+              last_product: milk
+              note: Növbə sakit keçdi.
+              production:
+                - { product: dark, quantity_kg: 10 }
+                - { product: milk, quantity_kg: 20 }
+                - { product: white, quantity_kg: 0 }
+              downtime_records:
+                - reason: Qısa texniki dayanma
+                  started_at: '2026-05-13T10:00:00+04:00'
+                  ended_at: '2026-05-13T10:20:00+04:00'
+              csrf_token: TOKEN
+      responses:
+        '200': { description: Növbə təhvil verildi. }
+  /api/shifts/handover/accept:
+    post:
+      tags: [Shifts]
+      operationId: acceptHandover
+      summary: Təhvili qəbul et
+      description: Növbəti briqadanın növbə rəisi təhvili qəbul edir və yeni növbə açılır.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shift_id]
+              properties:
+                shift_id: { type: integer, description: Təhvil gözləyən növbənin ID-si. }
+                started_at: { type: string, format: date-time, description: Yeni növbənin başlama vaxtı. }
+                csrf_token: { type: string }
+            example:
+              shift_id: 1
+              csrf_token: TOKEN
+      responses:
+        '200':
+          description: Təhvil qəbul edildi və yeni növbə açıldı.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+              example:
+                success: true
+                message: Təhvil qəbul edildi və yeni növbə açıldı.
+                data:
+                  accepted_shift_id: 1
+                  closed_shift:
+                    id: 1
+                    brigade: A
+                    status: closed
+                  new_shift:
+                    id: 2
+                    brigade: B
+                    status: receiving
+  /api/shifts/history:
+    get:
+      tags: [Shifts]
+      operationId: getShiftHistory
+      summary: Növbə tarixçəsini al
+      description: Növbələrin tarixçəsini qaytarır.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maksimum qeyd sayı.
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+      responses:
+        '200': { description: Növbə tarixçəsi qaytarıldı. }
+  /api/shifts/{shift_id}:
+    get:
+      tags: [Shifts]
+      operationId: getShiftDetails
+      summary: Növbə detalını al
+      description: Seçilmiş növbənin detal məlumatını qaytarır.
+      parameters:
+        - $ref: '#/components/parameters/ShiftId'
+      responses:
+        '200': { description: Növbə detalı qaytarıldı. }

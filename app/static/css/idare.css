@@ -1,0 +1,226 @@
+/* F4 · İdarə paneli stiləri (T5). Mövcud main.css sistemindən ayrılmaz, yalnız əlavə etmək. */
+
+:root {
+  --idare-kpi-bg: #fff;
+  --idare-kpi-border: var(--xett);
+  --idare-panel-bg: #fff;
+  --idare-empty: #f4f2ed;
+}
+
+.idare-ust {
+  margin-bottom: 8px;
+}
+.idare-ust h1 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+.idare-ust .mut {
+  margin: 0;
+}
+
+.idare-panel-basliq {
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.idare-panel-basliq h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+/* ---------- KPI kartları ---------- */
+.idare-kpi .kpi {
+  background: var(--idare-kpi-bg);
+  border: 1px solid var(--idare-kpi-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.idare-kpi .kpi .k {
+  font: 700 11px var(--sriftler);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--etiket);
+  margin: 0;
+}
+.idare-kpi .kpi .mz {
+  font: 700 28px var(--sriftler);
+  margin: 0;
+  color: var(--metn);
+  line-height: 1.1;
+}
+.idare-kpi .kpi .mz.empty {
+  color: var(--zeif);
+}
+
+/* ---------- Panel subdivləri ---------- */
+#panel-novbe-content,
+#panel-xebedarliglar-content,
+#panel-dayanma-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Növbə paneli */
+.shift-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  padding: 14px 16px;
+  background: #f4f2ed;
+  border-radius: 8px;
+}
+.shift-card .shift-info .lbl {
+  font: 700 11px var(--sriftler);
+  text-transform: uppercase;
+  color: var(--etiket);
+  margin: 0 0 2px;
+}
+.shift-info .val {
+  font-size: 15px;
+  color: var(--metn);
+  margin: 0 0 6px;
+}
+.shift-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+/* ---------- Nasazlıq cədvəli ---------- */
+#cedvel-nasazliq-body {
+  /* doldurulur */
+}
+.crit-A { color: var(--qirmizi); font-weight: 700; }
+.crit-B { color: #8a5a00; font-weight: 600; }
+.crit-C { color: var(--zeif); }
+
+/* ---------- Zonalar üzrə dayanma ---------- */
+.zone-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: #f4f2ed;
+  border-radius: 8px;
+  min-width: 220px;
+}
+.zone-bar .lbl {
+  font: 700 11px var(--sriftler);
+  text-transform: uppercase;
+  color: var(--etiket);
+  margin: 0 0 4px;
+  grid-column: 1 / -1;
+}
+.zone-bar .bar-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 60px;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.zone-bar .zone-name {
+  font-weight: 600;
+  color: var(--metn);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zone-bar .bar-track {
+  height: 10px;
+  background: #e3dfd7;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.zone-bar .bar-fill {
+  height: 100%;
+  background: var(--qirmizi);
+}
+.zone-bar .bar-val {
+  font-variant-numeric: tabular-nums;
+  color: var(--zeif);
+}
+.zone-empty {
+  padding: 14px 16px;
+  color: var(--zeif);
+  background: #f4f2ed;
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* ---------- Xəbərdarlıq kartları ---------- */
+.alert-card {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  min-height: 72px;
+  align-items: flex-start;
+}
+.alert-card .chip {
+  flex: none;
+}
+.alert-card .alert-body {
+  flex: 1;
+  min-width: 0;
+}
+.alert-card .alert-title {
+  font-weight: 700;
+  color: var(--metn);
+  margin: 0 0 2px;
+}
+.alert-card .alert-msg {
+  font-size: 13px;
+  color: var(--zeif);
+  margin: 0 0 4px;
+}
+.alert-card .alert-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--zeif);
+  flex-wrap: wrap;
+}
+.alert-high {
+  background: #fde3cc;
+  border-left: 4px solid var(--narinci-metn);
+}
+.alert-medium {
+  background: #dde9fa;
+  border-left: 4px solid var(--mavi-metn);
+}
+
+/* ---------- Boş və xəta ---------- */
+.empty-state {
+  padding: 24px;
+  text-align: center;
+  color: var(--zeif);
+  background: #f4f2ed;
+  border-radius: 8px;
+}
+.empty-state .k {
+  font: 700 11px var(--sriftler);
+  text-transform: uppercase;
+  color: var(--etiket);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  .mezmun { padding: 14px; }
+  .idare-kpi { grid-template-columns: 1fr; }
+  .shift-card { grid-template-columns: 1fr; }
+  .zone-bar .bar-row { grid-template-columns: 1fr 60px; }
+  .zone-bar .bar-track { min-width: 120px; }
+  #cedvel-nasazliq .t { font-size: 12px; }
+  #cedvel-nasazliq .t th,
+  #cedvel-nasazliq .t td { padding: 6px 8px; }
+}
+
+/* Planşetdə düymələr ən azı 48 px */
+@media (pointer: coarse) {
+  .btn { min-height: 48px; }
+}

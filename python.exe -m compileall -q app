@@ -1,0 +1,49 @@
+[1mdiff --git a/app/__init__.py b/app/__init__.py[m
+[1mindex 04eab11..a98fbce 100644[m
+[1m--- a/app/__init__.py[m
+[1m+++ b/app/__init__.py[m
+[36m@@ -83,6 +83,11 @@[m [mdef create_app(test_config: dict | None = None) -> Flask:[m
+ [m
+     app.register_blueprint(shifts_bp)[m
+ [m
+[32m+[m[32m    # E4: nasazlıq backend API[m
+[32m+[m[32m    from .faults import bp as faults_bp[m
+[32m+[m
+[32m+[m[32m    app.register_blueprint(faults_bp)[m
+[32m+[m
+     # D4: giriş və çıxış[m
+     from .auth import bp as auth_bp[m
+ [m
+[1mdiff --git a/app/shifts.py b/app/shifts.py[m
+[1mindex 50ed42c..9b6815a 100644[m
+[1m--- a/app/shifts.py[m
+[1m+++ b/app/shifts.py[m
+[36m@@ -1263,7 +1263,7 @@[m [mdef swagger_ui():[m
+ <html>[m
+ <head>[m
+   <meta charset='utf-8'/>[m
+[31m-  <title>E1 Swagger</title>[m
+[32m+[m[32m  <title>Chocolate Factory Swagger</title>[m
+   <link rel='stylesheet' href='https://unpkg.com/swagger-ui-dist@5/swagger-ui.css'>[m
+ </head>[m
+ <body>[m
+[36m@@ -1271,14 +1271,17 @@[m [mdef swagger_ui():[m
+   <script src='https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js'></script>[m
+   <script>[m
+     window.ui = SwaggerUIBundle({[m
+[31m-      url: '/openapi/e1.yaml',[m
+[32m+[m[32m      urls: [[m
+[32m+[m[32m        {url: '/openapi/e1.yaml', name: 'Shifts'},[m
+[32m+[m[32m        {url: '/openapi/e4.yaml', name: 'Faults'}[m
+[32m+[m[32m      ],[m
+       dom_id: '#swagger-ui',[m
+       presets: [SwaggerUIBundle.presets.apis],[m
+       layout: 'BaseLayout',[m
+       withCredentials: true[m
+     });[m
+   </script>[m
+[31m-  <p style='padding:12px;font-family:sans-serif'>Qeyd: Swagger UI CDN-dən yüklənir. API sorğuları üçün əvvəlcə /login ilə sessiya açın, sonra POST sorğularında X-CSRF-Token header-i və ya body-də csrf_token göndərin. Token: GET /api/shifts/csrf</p>[m
+[32m+[m[32m  <p style='padding:12px;font-family:sans-serif'>Qeyd: Swagger UI CDN-dən yüklənir. API sorğuları üçün əvvəlcə /login ilə sessiya açın, sonra POST/PATCH sorğularında X-CSRF-Token header-i və ya body-də csrf_token göndərin. Token: GET /api/shifts/csrf (növbə) və ya GET /api/faults/csrf (nasazlıq).</p>[m
+ </body>[m
+ </html>"""[m
+     return Response(html, mimetype='text/html')[m

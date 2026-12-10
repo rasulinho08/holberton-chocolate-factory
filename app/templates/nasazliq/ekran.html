@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{#- E4 · Nasazlıq ekranları (T5): EK05 siyahı, EK06-A yeni nasazlıq, EK06-B kart.
+    Ekranı app/static/js/nasazliq.js T4-ün E4 API-sindən qurur (docs/e4_nasazliq_ekranlari.md).
+    nasazliq.py verir: basliq, ekran, melumat. -#}
+{% block title %}{{ basliq }} · {{ super() }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/nasazliq.css') }}">{% endblock %}
+{% block content %}
+<div class="nz-basliq">
+  <h1 id="nasazliq-basliq">{{ basliq }}</h1>
+  <div class="nz-meta" id="nasazliq-meta"></div>
+  {% if ekran == "siyahi" and melumat.yaza_biler %}
+  <a class="btn p" href="{{ url_for('nasazliq.yeni') }}">+ Yeni nasazlıq</a>
+  {% endif %}
+</div>
+
+<div id="nasazliq" class="nz" data-ekran="{{ ekran }}">
+  <p class="mut">Yüklənir…</p>
+</div>
+<noscript><div class="bildiris bildiris--xeta">Bu səhifə JavaScript ilə işləyir. Brauzerdə JavaScript-i yandırın.</div></noscript>
+<script type="application/json" id="nasazliq-melumat">{{ melumat|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ortaq.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/nasazliq.js') }}" defer></script>
+{% endblock %}

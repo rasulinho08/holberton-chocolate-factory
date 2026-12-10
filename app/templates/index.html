@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Şokolad zavodu platforması{% endblock %}
+{% block body_class %}acilis{% endblock %}
+{% block head %}
+<style>
+  /* Yalnız ana səhifə: skeletin tünd görünüşü */
+  body.acilis {
+    --a-bg: #1a120b;
+    --a-card: #2a1c12;
+    --a-accent: #e8a54b;
+    --a-text: #f6efe6;
+    --a-muted: #cbb9a4;
+    min-height: 100vh;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: radial-gradient(circle at top right, #3d2918 0%, transparent 45%), var(--a-bg);
+    color: var(--a-text);
+  }
+
+  .acilis .mezmun {
+    min-height: 100vh;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .acilis .hero {
+    max-width: 40rem;
+    padding: 2.5rem;
+    background: color-mix(in srgb, var(--a-card) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--a-accent) 35%, transparent);
+    border-radius: 1.25rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .acilis .eyebrow {
+    margin: 0 0 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: var(--a-accent);
+  }
+
+  .acilis h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.15;
+  }
+
+  .acilis .lede {
+    margin: 0;
+    color: var(--a-muted);
+    line-height: 1.6;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Chocolate Factory</p>
+  <h1>Şokolad zavodu platforması</h1>
+  <p class="lede">
+    Zavodun istehsal, anbar və sifariş proseslərini idarə etmək üçün veb
+    platformanın işləyən skeleti.
+  </p>
+</section>
+{% endblock %}

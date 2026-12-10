@@ -1,0 +1,18 @@
+haradan,haraya,nov,etiket
+-,Z01,esas,xammal girişi
+Z01,Z02,esas,
+Z02,Z03,esas,
+Z03,Z04,esas,
+Z04,Z05,esas,
+Z05,Z06,esas,kütlə
+Z06,Z07,esas,
+Z07,Z08,esas,
+Z08,Z09,esas,
+Z09,Z18,esas,
+Z18,-,esas,hazır məhsul çıxır
+Z07,Z06,tekrar,
+Z08,Z06,tekrar,"təkrar emal: qüsurlu plitə, QA icazəsi ilə"
+Z03,Z17,komekci,
+Z10,Z04,komekci,
+Z20,Z04,komekci,
+Z11,Z08,komekci,

@@ -1,0 +1,21 @@
+kod,ad,sahe_m2,funksiya,daxil_olan,cixan,gigiyena_sinfi,allergen,post_var
+Z01,Xammal qəbulu və kakao paxlası anbarı,100,"Paxlanın qəbulu, ilkin yoxlanması və müvəqqəti saxlanması","Kakao paxlası, qəbul sənədləri",Qəbul edilmiş paxla,xam,,bəli
+Z02,Paxlanın təmizlənməsi və qovurma,45,"Sıralama xətti və ələkdə paxlanın qovurmadan əvvəl təmizlənməsi, sonra qovrulması",Qəbul edilmiş kakao paxlası,Təmizlənmiş və qovrulmuş paxla,xam,,bəli
+Z03,Çatlatma və qabığın ayrılması,40,"Qovrulmuş paxlanın çatladılması, qabığın ayrılması və nibs-in ələnməsi",Qovrulmuş kakao paxlası,Kakao nibs-i; qabıq tullantısı,təmiz,,bəli
+Z04,Üyütmə və rafina,55,"Nibs-in üyüdülməsi; reseptə görə şəkər, kakao yağı və süd tozunun dozalanması/rafinasiyası",Kakao nibs-i; şəkər; kakao yağı; reseptdə süd tozu,Kakao kütləsi və ya rafinə edilmiş şokolad kütləsi,təmiz,süd,bəli
+Z05,Konşlama,55,Şokolad kütləsinin qarışdırılması və konşlanması; süd tozu olan reseptin emalı,"Kakao/şokolad kütləsi, resept komponentləri",Konşlanmış şokolad kütləsi,təmiz,süd,bəli
+Z06,Temperləmə,35,Şokoladın kristallaşma rejiminə uyğun temperlənməsi; eyni reseptli qüsurlu plitənin icazəli geri qəbulu,Konşlanmış kütlə; QA icazəli eyni-resept reçikl,Temperlənmiş şokolad,təmiz,,bəli
+Z07,Qəlibləmə və soyutma,70,"Kütlənin qəliblərə dozalanması, vibrasiya və soyudulması",Temperlənmiş şokolad,Qəliblənmiş və soyudulmuş plitələr,təmiz,,bəli
+Z08,Qablaşdırma,75,"Plitələrin qablaşdırılması, kodlanması və yoxlanması",Soyudulmuş plitələr; qablaşdırma materialları,Qablaşdırılmış məhsul,təmiz,,bəli
+Z09,Hazır məhsul anbarı,110,"Partiya üzrə müvəqqəti saxlanma və FEFO/FIFO hazırlığı; ayrıca işçi yoxdur, qablaşdırma postunun operatoru cavabdehdir (B2)",Qablaşdırılmış məhsul,Yükləmə üçün sifariş,ümumi,,bəli
+Z10,Şəkər və kakao yağı anbarı,50,"Süd tozundan fiziki ayrılmış, qeyri-allergen resept xammalının saxlanması; dozalayan postun operatoru cavabdehdir (B2)","Şəkər, hazır kakao yağı, emulqator (günəbaxan lesitini)","İstehsala ayrılmış şəkər, kakao yağı və emulqator",ümumi,,bəli
+Z11,Qablaşdırma materialı anbarı,45,"Qida ilə təmas edən materialların quru və bağlı saxlanması; ayrıca işçi yoxdur, qablaşdırma postunun operatoru cavabdehdir (B2)","Qablaşdırma rulonları, karton, etiket",İstehsala verilən qablaşdırma materialı,ümumi,,bəli
+Z12,Ehtiyat hissə anbarı,25,"Ehtiyat hissə və texniki ləvazimatın saxlanması; texnik hissəni özü götürüb nasazlıq kartından məxaric edir, anbardar gündüz yoxlayır (B5, qərar 3)","Ehtiyat hissələr, texniki ləvazimat",Təmir üçün hissələr,ümumi,,bəli
+Z13,Laboratoriya,25,"Xammal, proses nümunələri və hazır məhsulun yoxlanması","Nümunələr, analiz materialları",Analiz nəticələri və buraxılış dəstəyi,təmiz,,xeyr
+Z14,Utilitlər otağı,40,"İsti su, soyuducu, sıxılmış hava və elektrik avadanlığı",Enerji və texniki xidmət girişləri,İstehsala xidmət edən utilitlər,ümumi,,xeyr
+Z15,Soyunma və gigiyena,45,"İş geyiminin dəyişdirilməsi, əl yuma və gigiyena baryeri","İşçilər, təmiz geyim",Gigiyena yoxlamasından keçmiş işçilər,ümumi,,xeyr
+Z16,Ofis və idarəetmə otağı,35,"İstehsal planı, sənədləşmə və idarəetmə","Planlar, sənədlər",İstehsal tapşırıqları və qeydlər,ümumi,,xeyr
+Z17,Qabıq və tullantı sahəsi,25,"Qabıq və digər tullantının qapalı yığılması, təmiz axından kənar çıxarılması","Kakao qabığı, uyğunsuz material, tullantı",Tullantı daşıyıcısına təhvil,tullantı,,xeyr
+Z18,Yükləmə,35,Hazır məhsulun nəqliyyat vasitəsinə yüklənməsi,Göndəriş üçün qablaşdırılmış məhsul,Yüklənmiş sifariş,ümumi,,xeyr
+Z19,Təmizləmə və sanitariya materialları otağı,12,"Təmizləyici vasitələrin qida və qablaşdırmadan ayrı, kilidli saxlanması",Təsdiqlənmiş təmizləyici vasitələr,Sanitariya işləri üçün vasitələr,ümumi,,xeyr
+Z20,Süd tozu anbarı — ALLERGEN: SÜD,15,"Süd tozunun qapalı, ayrıca işarələnmiş və şəkər/kakao yağından fiziki ayrılmış saxlanması; dozalayan postun operatoru cavabdehdir (B2)","Süd tozu, allergen nişanlı qablaşdırma",İstehsala ayrılmış süd tozu,ümumi,süd,bəli

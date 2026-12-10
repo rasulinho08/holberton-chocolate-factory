@@ -1,0 +1,53 @@
+/* D3 · Zavod planı (/plan). Zona rəngləri, .plan, .z, .pd, .allergen və .leqend C7-nin main.css-indədir. */
+
+.plan-ust { justify-content: space-between; }
+.plan-gorunus { display: flex; }
+a.seg { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Plan və kart: geniş ekranda yan-yana, planşetdə alt-alta */
+.plan-duzum { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1200px) { .plan-duzum { grid-template-columns: minmax(0, 1fr) 340px; } }
+
+/* Plan 836 × 490 vahiddir; zonalar faizlə yerləşir, ona görə plan ekranla birlikdə böyüyüb-kiçilir */
+.plan-sahe { width: 100%; aspect-ratio: 836 / 490; container-type: inline-size; }
+@supports not (aspect-ratio: 1) { .plan-sahe::before { content: ""; display: block; padding-top: 58.612%; } }
+.plan-sahe .z { overflow: hidden; font-size: clamp(10px, 1.45cqw, 13px); }
+.plan-sahe .z.z-kicik { padding: 5px 7px; font-size: clamp(9.5px, 1.3cqw, 12px); }
+.plan-sahe .z:hover { filter: brightness(0.96); }
+.plan-sahe .z[aria-current] { outline: 3px solid var(--tund); outline-offset: 2px; z-index: 1; }
+.plan-sahe .z:focus-visible { outline: 3px solid var(--esas); outline-offset: 2px; z-index: 1; }
+.z-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+/* main.css-dəki a:hover zonanın mətn rəngini dəyişməsin */
+.plan-sahe .z:hover { color: var(--metn); }
+.plan-sahe .zr:hover { color: #fff; }
+.plan-sahe .g-xam:hover { color: var(--gig-xam-metn); }
+.plan-sahe .g-temiz:hover { color: var(--gig-temiz-metn); }
+.plan-sahe .g-umumi:hover { color: var(--gig-umumi-metn); }
+.plan-sahe .g-tullanti:hover { color: var(--gig-tullanti-metn); }
+
+/* Oxlar: planla birlikdə böyüyən SVG qatı */
+.plan-axin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.plan-axin polyline, .leqend .lx { fill: none; stroke-linejoin: round; }
+.plan-axin .esas, .leqend .lx.esas { stroke: var(--zeif); stroke-width: 2; }
+.plan-axin .tekrar, .leqend .lx.tekrar { stroke: var(--esas); stroke-width: 2; stroke-dasharray: 7 5; }
+.plan-axin .komekci, .leqend .lx.komekci { stroke: #8a857c; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.plan-axin .uc-esas { fill: var(--zeif); }
+.plan-axin .uc-tekrar { fill: var(--esas); }
+.plan-axin .uc-komekci { fill: #8a857c; }
+.plan-etiket { position: absolute; font-size: 11px; line-height: 14px; color: var(--zeif); white-space: nowrap; pointer-events: none; }
+.plan-etiket.tekrar { color: var(--narinci-metn); }
+
+/* Post nöqtəsi: mərkəzi zonanın yuxarı kənarındadır; kliklənəndə postun zonası seçilir */
+.plan-sahe .pd { transform: translate(-50%, -50%); z-index: 2; text-decoration: none; }
+.plan-sahe .pd:hover { color: #fff; background: var(--esas); }
+.leqend i.leqend-pd { border-radius: 50%; background: var(--tund); }
+
+/* Zona kartı */
+.zona-karti { display: flex; flex-direction: column; gap: 10px; }
+.zona-karti h2 { font-size: 18px; }
+.zona-karti p, .zona-karti dd { margin: 0; }
+.zona-sahe { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gig-nisan { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+.zona-siyahi { margin: 0; padding-left: 18px; }
+.zona-siyahi .yan { white-space: nowrap; color: var(--zeif); }
+.zona-duymeler { gap: 8px; }

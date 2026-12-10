@@ -1,0 +1,5 @@
+# C6 test məlumatı — əsas bazaya idxal olunmur
+id;shift_id;user_id;post_kodu;bend_id;cavab;qeyd;vaxt;tedbir;nasazliq_id;reis_qeyd
+1;2;5;P01;1;he;;2026-12-05T15:05:00;;;
+2;2;5;P01;6;92;;2026-12-05T15:06:00;;;
+3;2;5;P01;2;xeyr;Tərəzi sıfır göstərmir;2026-12-05T15:07:00;reis;;

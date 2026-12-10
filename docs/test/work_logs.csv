@@ -1,0 +1,5 @@
+# C6 test məlumatı — əsas bazaya idxal olunmur
+id;shift_id;user_id;qurgu_tag;is;baslama;bitme;qeyd;status;evvelki_id
+1;1;17;Z05-KON-01;Reduktorun səsi yoxlanıldı;2026-12-05T08:00:00;2026-12-05T08:30:00;;bitdi;
+2;2;17;Z05-KON-01;Reduktor yağının dəyişdirilməsi;2026-12-05T15:30:00;;;davam_edir;
+3;2;13;Z01-CNV-01;Motor kəmərinin gərginliyi;2026-12-05T16:00:00;2026-12-05T16:45:00;Yarımçıq qaldı;yarimciq;

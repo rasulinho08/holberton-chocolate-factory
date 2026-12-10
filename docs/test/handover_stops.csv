@@ -1,0 +1,5 @@
+# C6 test məlumatı — əsas bazaya idxal olunmur
+id;handover_id;sebeb;baslama;bitme
+1;1;Allergen təmizləməsi;2026-12-05T10:00:00;2026-12-05T10:30:00
+2;2;Planlı texniki xidmət;2026-12-05T18:00:00;2026-12-05T18:20:00
+3;3;CIP yuma;2026-12-06T01:00:00;2026-12-06T01:40:00

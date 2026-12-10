@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info:
+  title: Chocolate Factory · F3 növbə xülasəsi (AI, seçimli)
+  version: 1.0.0
+  description: |
+    Cari növbənin qeydlərindən (çeklist problemləri, nasazlıqlar, iş jurnalı, dayanmalar, anbar məxarici)
+    LLM ilə qısa xülasə qaralaması. Bazaya heç nə yazılmır: növbə rəisi ekranda redaktə edib təsdiqləyir,
+    mətn təhvil qeydinə düşür və E1-in qaralama/təhvil endpointləri ilə saxlanır.
+    Hər bənddə mənbə identifikatorları var; mənbəsiz bənd qaytarılmır.
+    API açarı mühit dəyişənindədir (ANTHROPIC_API_KEY və ya OPENAI_API_KEY + LLM_MODEL); yoxdursa 503.
+servers:
+  - url: /
+security:
+  - cookieAuth: []
+paths:
+  /api/shifts/summary:
+    post:
+      tags: [Shift Summary]
+      summary: Növbə xülasəsi qaralaması (yalnız NOV_REIS, öz briqadasının açıq növbəsi)
+      description: X-CSRF-Token tələb olunur (GET /api/shifts/csrf). Body boşdur.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Qaralama
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: {type: boolean, example: true}
+                  message: {type: string}
+                  data:
+                    type: object
+                    properties:
+                      shift_id: {type: integer}
+                      bullets:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            text: {type: string, example: 'Konşun reduktoru səs verir, iş icradadır.'}
+                            sources: {type: array, items: {type: string}, example: [N12, C5]}
+                      sources:
+                        type: object
+                        description: 'İstinad edilən mənbələr: C — çeklist, N — nasazlıq, J — iş jurnalı, D — dayanma, A — anbar'
+                        additionalProperties:
+                          type: object
+                          properties:
+                            type: {type: string, enum: [checklist, fault, work_log, stop, stock]}
+                            label: {type: string, example: 'Nasazlıq #12'}
+                            url: {type: string, nullable: true, example: /nasazliq/12}
+                      dropped: {type: integer, description: mənbəsi olmadığı üçün atılan bəndlər}
+                      model: {type: string, example: claude-haiku-5-5}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {description: SHIFT_NOT_FOUND, content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}}
+        '409': {description: NO_SOURCES — növbədə qeyd yoxdur, content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}}
+        '502': {description: AI_ERROR və ya AI_BAD_RESPONSE, content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}}
+        '503': {description: AI_NOT_CONFIGURED — API açarı yoxdur, content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}}
+components:
+  securitySchemes:
+    cookieAuth: {type: apiKey, in: cookie, name: session}
+  schemas:
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: {type: boolean, example: false}
+        error:
+          type: object
+          properties:
+            code: {type: string, example: AI_NOT_CONFIGURED}
+            message: {type: string}
+  responses:
+    Error:
+      description: Xəta
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}

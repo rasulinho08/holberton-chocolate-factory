@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{#- E2 · Növbə ekranları (T5). Bütün ekranlar üçün bir şablon: başlıq, bölmə tabları və boş kök.
+    Ekranı app/static/js/novbe.js E1-in API-sindən qurur (docs/e2_novbe_ekranlari.md).
+    novbe.py verir: basliq, tab, ekran, rol, melumat. -#}
+{% block title %}{{ basliq }} · {{ super() }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/novbe.css') }}">{% endblock %}
+{% block content %}
+<div class="nv-ust">
+  <div class="nv-basliq">
+    <h1>{{ basliq }}</h1>
+    <div class="nv-meta" id="novbe-meta"></div>
+  </div>
+  <nav class="nv-tablar" aria-label="Növbə bölməsi">
+    {%- for acar, ad, url, gorur in [
+          ("qebul", "Qəbul", url_for("novbe.qebul"), true),
+          ("tehvil", "Təhvil", url_for("novbe.tehvil"), rol in ("NOV_REIS", "BAS_MUH")),
+          ("tarixce", "Tarixçə", url_for("novbe.tarixce"), true)] if gorur %}
+    <a class="tab{% if tab == acar %} on{% endif %}" href="{{ url }}"{% if tab == acar %} aria-current="page"{% endif %}>{{ ad }}</a>
+    {%- endfor %}
+  </nav>
+</div>
+
+<div id="novbe" class="nv" data-ekran="{{ ekran }}">
+  <p class="mut">Yüklənir…</p>
+</div>
+<noscript><div class="bildiris bildiris--xeta">Bu səhifə JavaScript ilə işləyir. Brauzerdə JavaScript-i yandırın.</div></noscript>
+<script type="application/json" id="novbe-melumat">{{ melumat|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ortaq.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/novbe.js') }}" defer></script>
+{% endblock %}

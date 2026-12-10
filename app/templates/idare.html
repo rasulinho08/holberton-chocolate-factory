@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{#- F4 · İdarə paneli (baş mühəndis). Məlumatı app/idare.py / /api/dashboard verir. -#}
+{% block title %}İdarə paneli · {{ super() }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/idare.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="setir idare-ust">
+  <h1>İdarə paneli</h1>
+  <p class="mut">Zavodun cari əməliyyat vəziyyəti — real DB məlumatları ilə.</p>
+</div>
+
+<!-- Xəta və yüklənmə statusu -->
+<div id="idare-xeta" class="bildiris bildiris--xeta" style="display:none;" role="alert"></div>
+<div id="idare-yuklenir" class="bildiris bildiris--info" role="status">Məlumatlar yüklənir…</div>
+
+<!-- Konfiqurasiya xəbərdarlığı (proposed hədlər) -->
+<div id="idare-config-info" class="bildiris bildiris--info" style="display:none;" role="status">
+  Xəbərdarlıq hədləri <code>config/alerts.json</code> faylında <b>proposed</b> statusundayır — qrup tərəfindən hələ yazılı şəkildə təsdiqlənməyib.
+</div>
+
+<!-- KPI kartları -->
+<div class="izgara idare-kpi">
+  <div class="card kpi">
+    <span class="k">Növbədə participationı qeyd edilmiş heyət</span>
+    <p class="mz" id="kpi-staff">–</p>
+  </div>
+  <div class="card kpi">
+    <span class="k">Açıq nasazlıqlar</span>
+    <p class="mz" id="kpi-faults">–</p>
+  </div>
+  <div class="card kpi">
+    <span class="k">A kritiklikli nasazlıqlar</span>
+    <p class="mz" id="kpi-critical">–</p>
+  </div>
+  <div class="card kpi">
+    <span class="k">Minimumdan aşağı anbar qalıqları</span>
+    <p class="mz" id="kpi-lowstock">–</p>
+  </div>
+  <div class="card kpi">
+    <span class="k">Aktiv xəbərdarlıqlar</span>
+    <p class="mz" id="kpi-alerts">–</p>
+  </div>
+</div>
+
+<!-- Cari növbə paneli -->
+<section class="card" id="panel-novbe">
+  <div class="setir idare-panel-basliq">
+    <h2>Cari növbə</h2>
+    <div class="mut" id="panel-novbe-sync">–</div>
+  </div>
+  <div id="panel-novbe-content">
+    <p class="mut">Aktiv növbə yoxdur.</p>
+  </div>
+</section>
+
+<!-- Açıq nasazlıqlar cədvəli -->
+<section class="card" id="panel-nasazliq">
+  <div class="setir idare-panel-basliq">
+    <h2>Açıq nasazlıqlar</h2>
+    <a class="btn s" href="/nasazliq">Bütün nasazlıqlar</a>
+  </div>
+  <div class="cedvel-qutu">
+    <table class="t" id="cedvel-nasazliq">
+      <thead>
+        <tr>
+          <th>Kritiklik</th>
+          <th>Qurğu</th>
+          <th>Zona</th>
+          <th>Nasazlıq</th>
+          <th>Status</th>
+          <th>Cavabdeh</th>
+          <th>Açılma vaxtı</th>
+          <th>Keçid</th>
+        </tr>
+      </thead>
+      <tbody id="cedvel-nasazliq-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Zonalar üzrə dayanma -->
+<section class="card" id="panel-dayanma">
+  <div class="setir idare-panel-basliq">
+    <h2>Zonalar üzrə dayanma</h2>
+    <span class="mut" id="panel-dayanma-sañ">Son 24 saat</span>
+  </div>
+  <div class="izgara" id="panel-dayanma-content">
+    <!-- JS-dən doldurulur -->
+  </div>
+</section>
+
+<!-- Aktiv xəbərdarlıqlar (F2) -->
+<section class="card" id="panel-xebedarliglar">
+  <div class="setir idare-panel-basliq">
+    <h2>Aktiv xəbərdarlıqlar</h2>
+  </div>
+  <div class="izgara" id="panel-xebedarliglar-content">
+    <!-- JS-dən doldurulur -->
+  </div>
+</section>
+
+<!-- Zavod planına keçid -->
+<div class="setir idare-ust">
+  <a class="btn" href="{{ url_for('plan.plan') }}">Zavod planına keç →</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/idare.js') }}" defer></script>
+{% endblock %}

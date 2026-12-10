@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: Chocolate Factory F1 AI Similar Fault API
+  version: 1.0.0
+  description: |
+    F1 AI oxşar nasazlıq axtarış modulunun backend API-si.
+    scikit-learn TfidfVectorizer + cosine_similarity istifadə edərək
+    keçmiş bağlı nasazlıqlardan ən oxşar 3-ünü tapır.
+    Autentifikasiya Flask-Login sessiyası ilə aparılır.
+    X-CSRF-Token tələb olunmur (yalğun oxuma əməliyyatıdır).
+servers:
+  - url: /
+tags:
+  - name: AI Similar Faults
+    description: Oxşar nasazlıq axtarışı (F1)
+security:
+  - cookieAuth: []
+paths:
+  /api/faults/{fault_id}/similar:
+    get:
+      tags: [AI Similar Faults]
+      operationId: getSimilarFaults
+      summary: Oxşar nasazlıqlar tap
+      description: |
+        Verilmiş nasazlığa ən oxşar 3 bağlı nasazlıq qaytarır.
+        Yalnız bağlanmış (status='closed') nasazlıqlar namizəd ola bilər.
+        Sorğulanan nasazlıq özü nəticələrdən çıxarılır.
+        Oxşarlıq scikit-learn TF-IDF + kosinus oxşarlığı ilə hesablanır.
+        Təsvir mətni və qurğu tipi nəzərə alınır.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FaultId'
+      responses:
+        '200':
+          description: Oxşar nasazlıqlar qaytarıldı.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          query_fault_id:
+                            type: integer
+                            example: 1
+                          similar_faults:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/SimilarFault'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Flask-Login sessiya cookie-si. Əvvəlcə `/login` ilə daxil olun.
+
+  parameters:
+    FaultId:
+      name: fault_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+      description: Nasazlığın `id` dəyəri.
+
+  schemas:
+    SuccessEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Əməliyyat uğurla tamamlandı.
+        data:
+          type: object
+    ErrorEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Məlumat düzgün deyil.
+            details:
+              nullable: true
+    SimilarFault:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        equipment_tag:
+          type: string
+          example: Z05-KON-01
+        equipment_type:
+          type: string
+          example: konş
+        fault_code:
+          type: string
+          example: NZ-RED-01
+        description:
+          type: string
+          example: Reduktorda qeyri-adi səs müşahidə olunur.
+        cause:
+          type: string
+          nullable: true
+          example: Reduktorun daxili hissəsində aşınma.
+        work_performed:
+          type: string
+          nullable: true
+          example: Nasaz hissə dəyişdirildi.
+        downtime_minutes:
+          type: integer
+          nullable: true
+          example: 15
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-05-13T10:45:00+04:00"
+        similarity:
+          type: number
+          format: float
+          example: 0.85
+    UnauthorizedRef:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: UNAUTHORIZED
+            message:
+              type: string
+              example: Autentifikasiya tələb olunur.
+
+responses:
+  Unauthorized:
+    description: Autentifikasiya tələb olunur.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/UnauthorizedRef'
+  Forbidden:
+    description: Bu əməliyyat üçün səlahiyyət yoxdur.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorEnvelope'
+  NotFound:
+    description: Obyekt tapılmadı.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorEnvelope'

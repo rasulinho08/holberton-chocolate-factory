@@ -1,0 +1,369 @@
+openapi: 3.0.3
+info:
+  title: Chocolate Factory · F4 İdarə Paneli
+  version: 1.0.0
+  description: |
+    Baş mühəndis idarə paneli. READ-ONLY, real DB məlumatları ilə işləyir.
+
+    Beş əsas panel:
+    1. Növbədəkilər (E1 shifts)
+    2. Açıq nasazlıqlar kritikliyə görə (E4 faults)
+    3. Zonalar üzrə dayanma (son 24 saatda bağlanmış nasazlıqların dayanma cəmi)
+    4. Anbar xəbərdarlıqları (E6 stock_balances, qaliq < min_qaliq)
+    5. Qayda əsaslı xəbərdarlıqlar (F2 /api/alerts)
+
+    Autentifikasiya Flask-Login sessiyası ilə aparılır. Cookie auth tələb olunur.
+    Yalnız BAS_MUH və NOV_REIS rollarına giriş icazəsi verilir.
+servers:
+  - url: /
+tags:
+  - name: Dashboard
+    description: İdarə paneli — real zavod vəziyyəti (F4)
+security:
+  - cookieAuth: []
+paths:
+  /api/dashboard:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboard
+      summary: İdarə paneli məlumatları (JSON)
+      description: |
+        Beş əsas panelin məlumatlarını qaytarıar. Rol səlahiyyətinə görə
+        filtirləşdirilir. Read-only, DB dəyişmir.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Dashboard məlumatları uğurla qaytarıldı.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: İdarə panelinin məlumatları qaytarıldı.
+                  data:
+                    type: object
+                    properties:
+                      checked_at:
+                        type: string
+                        format: date-time
+                        example: "2026-12-10T12:00:00+04:00"
+                      summary:
+                        type: object
+                        properties:
+                          on_duty_staff_count:
+                            type: integer
+                            example: 10
+                          scheduled_staff_count:
+                            type: integer
+                            example: 15
+                          open_fault_count:
+                            type: integer
+                            example: 4
+                          critical_fault_count:
+                            type: integer
+                            example: 1
+                          low_stock_count:
+                            type: integer
+                            example: 2
+                          active_alert_count:
+                            type: integer
+                            example: 3
+                      active_shift:
+                        type: object
+                        nullable: true
+                        properties:
+                          id: {type: integer, example: 42}
+                          brigade: {type: string, example: A}
+                          supervisor_id: {type: integer, example: 7}
+                          supervisor_name: {type: string, example: "Tural Hüseynov"}
+                          started_at: {type: string, format: date-time, example: "2026-12-10T07:00:00+04:00"}
+                          status: {type: string, enum: [qebulda, aciq, tehvilde], example: aciq}
+                          status_label: {type: string, example: Açıq}
+                          supervisor_on_duty: {type: boolean, example: true}
+                      on_duty_staff:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: {type: integer}
+                            login: {type: string}
+                            name: {type: string}
+                            role: {type: string}
+                            brigade: {type: string}
+                      scheduled_staff:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: {type: integer}
+                            login: {type: string}
+                            name: {type: string}
+                            role: {type: string}
+                            brigade: {type: string}
+                      open_faults:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Fault'
+                      zone_downtime:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ZoneDowntime'
+                      low_stock:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/LowStock'
+                      alerts:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Alert'
+                      downtime_period:
+                        type: object
+                        properties:
+                          type: {type: string, example: last_24_hours}
+                          start: {type: string, format: date-time}
+                          end: {type: string, format: date-time}
+                      links:
+                        type: object
+                        properties:
+                          plan: {type: string, example: /plan}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+  responses:
+    Unauthorized:
+      description: Autentifikasiya tələb olunur.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: UNAUTHORIZED
+                  message:
+                    type: string
+                    example: Autentifikasiya tələb olunur.
+    Forbidden:
+      description: Giriş hüququ yoxdur.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: FORBIDDEN
+                  message:
+                    type: string
+                    example: Bu səhifəyə giriş hüququnuz yoxdur.
+    ServerError:
+      description: Server xətası.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: DB_ERROR
+                  message:
+                    type: string
+                    example: Məlumatlar oxunarka xəta baş verdi.
+  schemas:
+    Fault:
+      type: object
+      required:
+        - id
+        - equipment_tag
+        - equipment_name
+        - zone_code
+        - criticality
+        - fault_code
+        - fault_type_name
+        - status
+        - status_label
+        - opened_at
+        - source_url
+      properties:
+        id:
+          type: integer
+          example: 12
+        equipment_tag:
+          type: string
+          example: Z05-KON-01
+        equipment_name:
+          type: string
+          example: Konş
+        zone_code:
+          type: string
+          example: Z05
+        criticality:
+          type: string
+          enum: [A, B, C]
+          example: A
+        fault_code:
+          type: string
+          example: NZ-RED-01
+        fault_type_name:
+          type: string
+          example: Reduktor səs və titrəmə
+        status:
+          type: string
+          enum: [aciq, qebul, icrada]
+          example: aciq
+        status_label:
+          type: string
+          example: Açıq
+        assigned_to:
+          type: string
+          nullable: true
+          example: Cavid Aliyev
+        opened_by:
+          type: string
+          nullable: true
+          example: Tural Kerimov
+        opened_at:
+          type: string
+          format: date-time
+          example: "2026-12-09T10:00:00+04:00"
+        has_downtime:
+          type: boolean
+          example: true
+        downtime_minutes:
+          type: integer
+          nullable: true
+          example: 45
+        source_url:
+          type: string
+          example: /nasazliq/12
+    ZoneDowntime:
+      type: object
+      required:
+        - zone_code
+        - zone_name
+        - recorded_downtime_minutes
+        - active_downtime_faults
+        - open_fault_count
+      properties:
+        zone_code:
+          type: string
+          example: Z05
+        zone_name:
+          type: string
+          example: Konşlama zonası
+        recorded_downtime_minutes:
+          type: integer
+          example: 120
+          description: Son 24 saatda bağlanmış nasazlıqların dayanma cəmi
+        active_downtime_faults:
+          type: integer
+          example: 1
+          description: Aktiv dayanma ilə əlaqəli nasazlıq sayı
+        open_fault_count:
+          type: integer
+          example: 3
+    LowStock:
+      type: object
+      required:
+        - code
+        - name
+        - balance
+        - minimum
+        - unit
+      properties:
+        code:
+          type: string
+          example: SP-RUL-0003
+        name:
+          type: string
+          example: Rulman 6205-2RS
+        balance:
+          type: integer
+          example: 1
+        minimum:
+          type: integer
+          example: 2
+        unit:
+          type: string
+          example: ədəd
+    Alert:
+      type: object
+      required:
+        - alert_key
+        - type
+        - severity
+        - title
+        - message
+        - entity_type
+        - entity_id
+        - current_value
+        - threshold
+      properties:
+        alert_key:
+          type: string
+          example: repeating_fault:Z05-KON-01
+        type:
+          type: string
+          enum: [repeating_fault, low_stock, overdue_handover]
+          example: repeating_fault
+        severity:
+          type: string
+          enum: [high, medium]
+          example: high
+        title:
+          type: string
+          example: Təkrarlanan nasazlıq
+        message:
+          type: string
+        entity_type:
+          type: string
+          example: equipment
+        entity_id:
+          type: string
+          example: Z05-KON-01
+        current_value:
+          type: integer
+          example: 3
+        threshold:
+          type: integer
+          example: 3
+        checked_at:
+          type: string
+          format: date-time
+        source:
+          type: object
+        links:
+          type: object

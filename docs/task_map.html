@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şokolad zavodu — tapşırıq xəritəsi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sex göstərişi — aydın, addım-addım, heç bir şey təxmin edilmir
+   IDEA: iş sifarişi kitabçası; hər gün bir səhifə, hər tələbə bir sütun
+   PICTURE: 7 günlük xətt (struktur → platforma) və həftə matrisi
+   COLOUR and TYPE: ağ fon, kakao qəhvəyisi, yarpaq yaşılı; Source Serif 4 + Inter
+   LAYOUT: məqsəd, rollar, həftə matrisi, günlər, şablonlar, demo ssenarisi */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121614);--ink:light-dark(#18201c,#e8ece9);--mut:light-dark(#5a655f,#9ba6a0);--ln:light-dark(#dfe4e0,#2c3430);--pan:light-dark(#f6f7f4,#1a201d);--or:light-dark(#b0602a,#e09a62);--orl:light-dark(#f6e9dd,#3a2618);--gr:light-dark(#2f6b3a,#73c381);--grl:light-dark(#e5f1e6,#1d3322)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px);margin:0}h2{font-size:30px;margin:0 0 10px}h3{font-size:20px;margin:22px 0 6px}
+p,li{max-width:76ch}.lead{font-size:17px;color:var(--mut);margin:12px 0 0}
+.mut{color:var(--mut)}.sm{font-size:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--ln);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border:1px solid var(--ln);border-radius:20px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover{border-color:var(--or)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:22px}
+.week a{display:block;text-decoration:none;color:var(--ink);border-radius:10px;padding:12px 10px;min-height:96px;border:1px solid var(--ln)}
+.week a b{display:block;font:600 24px "Source Serif 4",serif}.week a span{font-size:13.5px;line-height:1.3;display:block}
+.week .s{background:var(--orl);border-color:color-mix(in srgb,var(--or) 45%,transparent)}.week .p{background:var(--grl);border-color:color-mix(in srgb,var(--gr) 45%,transparent)}
+.wk-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;margin-top:8px}.wk-lg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.box{border:1px solid var(--ln);border-radius:10px;padding:14px 16px;background:var(--pan);margin:12px 0}
+.warn{border-left:5px solid var(--or)}.ok{border-left:5px solid var(--gr)}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.role{border:1px solid var(--ln);border-radius:10px;padding:14px 16px}.role h3{margin:0 0 4px;font-size:18px}
+.role .k{font-size:13px;font-weight:600;color:var(--or)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}th,td{border-bottom:1px solid var(--ln);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--pan);font-weight:600}td code,li code,p code{font-size:13.5px;background:var(--pan);padding:1px 5px;border-radius:4px}
+.scroll{overflow-x:auto}
+.day{border-top:4px solid var(--or)}.day.p{border-top-color:var(--gr)}
+.dh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.dh span{color:var(--mut)}
+.task{border:1px solid var(--ln);border-radius:10px;margin:12px 0;overflow:hidden}
+.task>header{display:flex;gap:10px;align-items:center;background:var(--pan);padding:10px 14px;font-weight:600;flex-wrap:wrap}
+.task>header .who{font-size:13px;padding:2px 10px;border-radius:20px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.task .bd{padding:6px 14px 12px}
+.steps{list-style:none;padding:0;margin:6px 0}.steps li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--ln)}
+.steps li:last-child{border:0}.steps input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--gr)}
+.steps li.d span{color:var(--mut);text-decoration:line-through}
+.out{font-size:14px;margin-top:8px}.out b{color:var(--gr)}
+pre{background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:13px;overflow-x:auto}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:14px}.bar{flex:1;height:10px;border-radius:5px;background:var(--ln);overflow:hidden}.bar i{display:block;height:100%;background:var(--gr);width:0}
+button.b{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+@media(max-width:760px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--mut)}.stack td:empty{display:none}.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.map{display:grid;grid-template-columns:110px repeat(5,minmax(150px,1fr));gap:6px;margin-top:14px;min-width:860px}
+.map .hd{font-weight:600;font-size:14px;padding:6px 8px;background:var(--pan);border-radius:8px}
+.map .ml{font-size:13px;font-weight:600;padding:8px;border-radius:8px;background:var(--orl);display:flex;flex-direction:column;gap:2px}
+.map .ml.p{background:var(--grl)}.map .ml span{font-weight:400;color:var(--mut);font-size:12.5px;line-height:1.25}
+.map .cell{display:flex;flex-direction:column;gap:5px;padding:4px;border:1px dashed var(--ln);border-radius:8px}
+.map .all{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:5px;padding:4px;border:1px dashed var(--ln);border-radius:8px}
+.ch{all:unset;cursor:pointer;font-size:13px;line-height:1.25;padding:6px 8px;border-radius:7px;border:1px solid var(--ln);background:var(--bg)}
+.ch b{display:block;font-size:12px;color:var(--or)}.ch:hover{border-color:var(--or)}.ch:focus-visible{outline:2px solid var(--or)}
+.ch.gate{border:2px solid var(--or)}.ch.crit{box-shadow:inset 4px 0 0 var(--or)}
+.ch.hl-dep{background:var(--orl);border-color:var(--or)}.ch.hl-me{background:var(--ink);color:var(--bg)}.ch.hl-me b{color:var(--bg)}.ch.hl-un{background:var(--grl);border-color:var(--gr)}.ch.done{opacity:.55;text-decoration:line-through}
+.mlg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px}.mlg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--ln)}
+.rel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:14px;margin:4px 0 8px}
+.rel div{background:var(--pan);border-radius:8px;padding:8px 10px}.rel b{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.rel a{color:var(--ink);font-weight:600;margin-right:6px}
+.task.flash{outline:3px solid var(--or)}
+.task>header .id{color:var(--or);font-size:14px}
+@media(max-width:600px){.rel{grid-template-columns:1fr}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band"><div class="wrap">
+<h1>Şokolad zavodu: strukturdan platformaya tapşırıq xəritəsi</h1>
+<p class="lead">5 tələbə, 1 həftə. Başlanğıc: tələbələrin “Şokolad istehsalı: kakao paxlasından şokolad plitəsinə” təqdimatı — 8 mərhələlik proses və blok sxem. Zavod xəyalidir və sənəddə hələ zavod planı yoxdur, ona görə əvvəlcə onu tam təsvir edirsiniz: zonalar, operator postları, kadr və növbələr, avadanlıq, komponentlər və ehtiyat hissələri. Sonra bu struktur üzərində platformanı qurursunuz. Hər tapşırığın nəyi gözlədiyi, nəyi açdığı və kimin onunla paralel işlədiyi göstərilib.</p>
+<div class="prog"><span>Tamamlanan tapşırıqlar</span><div class="bar"><i id="pb"></i></div><b id="pt">0%</b></div>
+</div></header>
+
+<nav class="scroll"><a href="#xerite">Xəritə</a><a href="#bosluqlar">Sənəddəki boşluqlar</a><a href="#kritik">Kritik yol</a><a href="#tapsiriqlar">Tapşırıqlar</a><a href="#qaydalar">Qaydalar</a><a href="#rollar">Rollar</a><a href="#netice">Yekun nəticə</a><a href="#sablonlar">Şablonlar</a><a href="#ai">AI seçimi</a></nav>
+
+<section class="band" id="xerite"><div class="wrap">
+<h2>Tapşırıq xəritəsi</h2>
+<p class="mut">Sətirlər — mərhələlər, sütunlar — tələbələr. Bir sətirdəki tapşırıqlar <b>paralel</b> görülür. Tapşırığa toxunun: onun gözlədiyi tapşırıqlar narıncı, açdığı tapşırıqlar yaşıl olur.</p>
+<div class="scroll"><div class="map" id="map"></div></div>
+<div class="mlg"><span><i style="background:var(--orl);border-color:var(--or)"></i>Gözlədiyi</span><span><i style="background:var(--grl);border-color:var(--gr)"></i>Açdığı</span><span><i style="border:2px solid var(--or)"></i>Darvaza (keçmədən növbəti mərhələ başlamır)</span><span><i style="box-shadow:inset 4px 0 0 var(--or)"></i>Kritik yolda</span></div>
+<p id="selinfo" class="sm" style="min-height:24px;margin:8px 0 0"></p>
+</div></section>
+
+<section class="band" id="bosluqlar" style="padding-top:0"><div class="wrap">
+<h2>Başlamazdan əvvəl: sənəddəki boşluqlar</h2>
+<p class="mut">Təqdimat prosesi yaxşı izah edir, amma zavodu idarə etmək üçün kifayət deyil. Aşağıdakı məsələlər A1 və B1 tapşırıqlarında qrupla həll olunur; hər qərar səbəbi ilə <code>docs/00_razilasma.md</code>-yə yazılır.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Sənəddə nə var</th><th>Problem</th><th>Qrupun qərarı lazımdır</th></tr></thead><tbody>
+<tr><td>1</td><td>Proses axınında 07 “Qəliblənmə” (qəliblər + soyuducu tunel); 2D maketdə 6 “Temperləmə — qəliblərə tökmə”, 7 “Soyutma”</td><td>Mərhələlərin bölgüsü iki yerdə fərqlidir</td><td>Bir bölgü seçin; zonalar ona görə kodlanır</td></tr>
+<tr><td>2</td><td>Çıxışda kakao yağı və kakao tozu var</td><td>Axında yağı nibsdən/kütlədən ayıran mərhələ (pres) yoxdur; resept komponentlərində isə kakao yağı xaricdən gəlir</td><td>Zavod kakao yağını özü istehsal edir (pres əlavə olunur), yoxsa satın alır?</td></tr>
+<tr><td>3</td><td>Məhsul: tünd, südlü və ağ şokolad</td><td>Ağ şokoladda kakao kütləsi işlənmir — resept kakao yağı, şəkər və süd tozu ilə qurulur; axında bu yol göstərilməyib</td><td>Ağ şokolad üçün axını ayrıca yazın və ya məhsullardan çıxarın</td></tr>
+<tr><td>4</td><td>Süd tozu südlü şokolad üçün</td><td>Süd allergendir; tünd şokoladla eyni avadanlıqda işlənməsi təmizləmə və ardıcıllıq qaydası tələb edir</td><td>Ayrı xətt, yoxsa növbə sırası + təmizləmə? Qərarı və səbəbini yazın</td></tr>
+<tr><td>5</td><td>Maketdə yalnız 8 proses bloku</td><td>Anbarlar (şəkər, süd tozu, kakao yağı, qablaşdırma materialı, ehtiyat hissə), laboratoriya, utilitlər (isti su, soyuducu, sıxılmış hava, elektrik), soyunma və gigiyena, ofis, tullantı və qabıq sahəsi, yükləmə yoxdur</td><td>Hansı zonalar əlavə olunur (B1)</td></tr>
+<tr><td>6</td><td>Blokların ölçüsü yoxdur</td><td>Postları, kadr sayını və planı qurmaq üçün sahə lazımdır</td><td>Hər zonanın ölçüsünü fərziyyə kimi təyin edin</td></tr>
+<tr><td>7</td><td>“Qüsurlu plitələr yenidən əridilir”, “qəbul olunmayan partiya təkrar emal olunur”</td><td>Geri qayıdış axını maketdə göstərilməyib</td><td>Təkrar emal axınını plana əlavə edin</td></tr>
+<tr><td>8</td><td>Məhsuldarlıq (kq/saat) yoxdur</td><td>Avadanlıq sayı və kadr sayı ondan asılıdır</td><td>Bir məhsuldarlıq seçin, fərziyyə kimi qeyd edin</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="kritik" style="padding-top:0"><div class="wrap">
+<h2>Kritik yol</h2>
+<p>Ən uzun asılılıq zənciri. Bu tapşırıqlardan biri gecikərsə, bütün layihə gecikir:</p>
+<p id="crit" style="font-weight:600"></p>
+<div class="box warn"><b>Nəticə:</b> ən uzun zəncir T3-dən keçir (qurğular → komponentlər → ehtiyat hissələri → nasazlıq kataloqu). İşi bitən tələbə kömək edir: T5 eskizlərdən sonra komponent atributlarının doldurulmasına, T1 postlardan sonra nasazlıq kataloquna qoşulur. Kömək zamanı tapşırığın sahibi dəyişmir, T3 cavabdeh qalır.</div>
+</div></section>
+
+<section class="band" id="tapsiriqlar" style="padding-top:0"><div class="wrap">
+<h2>Tapşırıqlar</h2>
+<p class="mut">Hər kartda: addımlar, nəticə faylı və “hazır sayılır” meyarı. Addımları işarələyin; bütün addımlar işarələnəndə tapşırıq xəritədə tamamlanmış görünür.</p>
+<div id="list"></div>
+</div></section>
+
+<section class="band" id="qaydalar" style="border-top:1px solid var(--ln)"><div class="wrap">
+<h2>Əsas qaydalar</h2>
+<div class="box warn"><b>Heç nə uydurulmuş fakt kimi yazılmır.</b> Zavod xəyalidir, amma hər rəqəmin (operator sayı, motor gücü, minimum qalıq) yanında <b>səbəb</b> yazılır: “hesabladıq”, “kataloqdan götürdük (link)”, “fərz etdik”. Fərz edilən dəyər <code>menbe</code> sütununda <code>fərziyyə</code> kimi qeyd olunur. Bu səhifədəki nümunələr <b>yalnız formatı</b> göstərir, köçürülmür.</div>
+<ul>
+<li><b>Hər şey fayldadır.</b> Struktur cədvəlləri CSV (UTF-8) kimi <code>docs/</code> qovluğunda saxlanılır və platforma onları bazaya yükləyir.</li>
+<li><b>Vahid kodlar.</b> Zona, post, qurğu, komponent, ehtiyat hissə: hər birinin unikal kodu var (<a href="#sablonlar">Kod qaydaları</a>). Verilən kod dəyişmir.</li>
+<li><b>Tapşırığa başlamaq qaydası:</b> “Gözləyir” sahəsindəki bütün tapşırıqlar hazır olmalıdır. İstisna: sütun adları kimi razılaşmalar — onları əvvəlcədən qonşu tapşırığın sahibi ilə razılaşdırıb paralel başlamaq olar.</li>
+<li><b>Gündəlik 15 dəqiqəlik görüş:</b> nəyi bitirdim, nəyə başlayıram, nə mane olur. Darvaza tapşırıqları (A1, B10) müəllimlə birlikdə keçirilir.</li>
+<li><b>Git:</b> hər tələbə öz branch-ında; tapşırıq bitəndə <code>main</code>-ə birləşdirilir.</li>
+<li><b>Mənbə:</b> tələbələrin “Şokolad istehsalı” təqdimatı (8 səhifə): proses axını, avadanlıq adları, U formalı blok sxem. Ölçülü zavod planı yoxdur — onu B1 tapşırığında özünüz qurursunuz.</li>
+</ul>
+<div class="box"><b>Texnologiya (fərziyyə, müəllim təsdiqləyir):</b> Python 3 + Flask + SQLite + HTML/CSS/JS. Bir dil, sadə quraşdırma, server noutbukda işləyir. Komanda Node.js-i daha yaxşı bilirsə, Express + SQLite eyni tapşırıqlarla işləyir.</div>
+</div></section>
+
+<section class="band" id="rollar" style="padding-top:0"><div class="wrap">
+<h2>5 tələbə, 5 rol</h2>
+<div class="roles">
+<div class="role"><span class="k">T1</span><h3>Zavod strukturu</h3><p class="sm">Zonalar, proses axını, operator postları, çeklistlər → struktur səhifələri, interaktiv plan, idarə paneli.</p></div>
+<div class="role"><span class="k">T2</span><h3>Kadr və növbələr</h3><p class="sm">Vəzifələr, təşkilati sxem, kadr sayı, növbə qrafiki, səlahiyyətlər, iş axınları → növbə modulu (T4 ilə), testlər, təqdimat.</p></div>
+<div class="role"><span class="k">T3</span><h3>Texniki aktivlər və anbar</h3><p class="sm">Qurğular, komponentlər, ehtiyat hissələri, nasazlıq kataloqu → anbar modulu.</p></div>
+<div class="role"><span class="k">T4</span><h3>Backend lideri</h3><p class="sm">Repo, Flask, baza, CSV idxalı, giriş → növbə və nasazlıq backend-i, xəbərdarlıq qaydaları.</p></div>
+<div class="role"><span class="k">T5</span><h3>Frontend və AI</h3><p class="sm">Ekran eskizləri, dizayn, giriş səhifəsi → bütün ekranların interfeysi, AI modulu.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="netice" style="padding-top:0"><div class="wrap">
+<h2>Sonda nə hazır olmalıdır</h2>
+<p>Platforma bu ssenarini <b>dayanmadan, canlı</b> keçməlidir:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Kim</th><th>Nə edir</th><th>Yoxlanan modul</th></tr></thead><tbody>
+<tr><td>1</td><td>Proses operatoru</td><td>Daxil olur, növbəni qəbul edir, öz postunun çeklistini doldurur</td><td>Giriş, növbə qəbulu</td></tr>
+<tr><td>2</td><td>Proses operatoru</td><td>Konşda nasazlıq açır (qurğu və komponent seçir, təsvir yazır)</td><td>Nasazlıq</td></tr>
+<tr><td>3</td><td>Sistem</td><td>Bu qurğuda əvvəl olmuş oxşar nasazlıqları və həllini göstərir</td><td>AI</td></tr>
+<tr><td>4</td><td>Mexanik</td><td>Nasazlığı qəbul edir, anbardan ehtiyat hissə götürür</td><td>Anbar məxarici</td></tr>
+<tr><td>5</td><td>Sistem</td><td>Qalıq minimumdan aşağı düşür — anbardara və baş mühəndisə xəbərdarlıq</td><td>Anbar, qaydalar</td></tr>
+<tr><td>6</td><td>Mexanik</td><td>İşi bağlayır: səbəb, görülən iş, dayanma müddəti</td><td>Nasazlıq</td></tr>
+<tr><td>7</td><td>Növbə rəisi</td><td>Növbəni təhvil verir; növbəti növbə rəisi açıq məsələləri görür</td><td>Növbə təhvili</td></tr>
+<tr><td>8</td><td>Baş mühəndis</td><td>İdarə paneli: kim növbədədir, açıq nasazlıqlar, anbar xəbərdarlıqları, planda zonaların vəziyyəti</td><td>İdarə paneli, plan</td></tr>
+</tbody></table></div>
+</div></section>
+
+<!-- ================= ŞABLONLAR ================= -->
+<section class="band" id="sablonlar" style="border-top:1px solid var(--ln)"><div class="wrap">
+<h2>Şablonlar</h2>
+<p class="mut">Bütün nümunə sətirlər yalnız formatı göstərir. Dəyərləri özünüz müəyyən edirsiniz.</p>
+
+<h3>Kod qaydaları</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Obyekt</th><th>Format</th><th>Nümunə</th></tr></thead><tbody>
+<tr><td>Zona</td><td>Z + 2 rəqəm</td><td><code>Z05</code></td></tr>
+<tr><td>Post</td><td>P + 2 rəqəm</td><td><code>P03</code></td></tr>
+<tr><td>Qurğu</td><td>Zona – tip – nömrə</td><td><code>Z05-KON-01</code> (konş)</td></tr>
+<tr><td>Komponent</td><td>Qurğu – kateqoriya – nömrə</td><td><code>Z05-KON-01-M01</code> (motor), <code>…-GB01</code> (reduktor), <code>…-BL01</code> (kəmər), <code>…-TT01</code> (temperatur sensoru), <code>…-XV01</code> (klapan)</td></tr>
+<tr><td>Ehtiyat hissə</td><td>SP – kateqoriya – 4 rəqəm</td><td><code>SP-MOT-0001</code></td></tr>
+<tr><td>Vəzifə</td><td>Qısa ad</td><td><code>BAS_MUH</code>, <code>NOV_REIS</code>, <code>OPER</code>, <code>ELEKTRIK</code>, <code>AVTOMAT</code>, <code>MEXANIK</code>, <code>ANBARDAR</code>, <code>LABORANT</code>, <code>ADMIN</code></td></tr>
+</tbody></table></div>
+
+<h3>CSV faylları</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Fayl</th><th>Sütunlar</th><th>Sahibi</th></tr></thead><tbody>
+<tr><td>01_zonalar.csv</td><td>kod, ad, sahe_m2, funksiya, daxil_olan, cixan, gigiyena_sinfi, post_var</td><td>T1</td></tr>
+<tr><td>05_qurgular.csv</td><td>tag, ad, zona_kodu, tip, funksiya, kritiklik, menbe</td><td>T3</td></tr>
+<tr><td>06_postlar.csv</td><td>kod, ad, zonalar, qurgular, yer, novbede_nefer, vezife_kodu, sebeb</td><td>T1</td></tr>
+<tr><td>07_ceklist.csv</td><td>post_kodu, sira, bend, cavab_tipi (he_yox / reqem), vahid</td><td>T1</td></tr>
+<tr><td>03_vezifeler.csv</td><td>kod, ad, tabedir, novbeli, vezifeler, platforma_rolu</td><td>T2</td></tr>
+<tr><td>09_selahiyyet.csv</td><td>rol, novbe, nasazliq, is_jurnali, anbar, struktur, istifadeciler</td><td>T2</td></tr>
+<tr><td>11_komponentler.csv</td><td>tag, qurgu_tag, kateqoriya, ad, atributlar, ehtiyat_hisse_kodu, menbe</td><td>T3</td></tr>
+<tr><td>12_ehtiyat_hisseler.csv</td><td>kod, ad, kateqoriya, atributlar, vahid, min_qaliq, max_qaliq, ref, sebeb</td><td>T3</td></tr>
+<tr><td>13_istifadeciler.csv</td><td>login, ad, vezife_kodu, briqada</td><td>T2</td></tr>
+<tr><td>14_nasazliqlar.csv</td><td>kod, kateqoriya, ad, elamet, kime_oturulur, menbe</td><td>T3</td></tr>
+<tr><td>15_qaliqlar.csv</td><td>ehtiyat_hisse_kodu, miqdar</td><td>T3</td></tr>
+</tbody></table></div>
+<p class="sm mut"><code>atributlar</code> sütununda kateqoriyanın atributları <code>ad=dəyər; ad=dəyər</code> şəklində yazılır, məs. <code>guc_kW=…; gerginlik_V=…; dovr_rpm=…</code>.</p>
+
+<h3>Texniki atributlar (komponent kateqoriyalarına görə)</h3>
+<p class="sm">Bunlar mühəndislərin adətən nəzərə aldığı göstəricilərdir; dəyərləri kataloqdan götürün və ya fərziyyə kimi qeyd edin.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Kateqoriya</th><th>Atributlar</th><th>Kim xidmət edir</th></tr></thead><tbody>
+<tr><td>Elektrik mühərriki</td><td>güc (kW), gərginlik (V), nominal cərəyan (A), dövr (rpm), qoruma sinfi (IP), montaj tipi, enerji səmərəliliyi sinfi (IE)</td><td>Elektrik</td></tr>
+<tr><td>Reduktor</td><td>tip (sonsuz vint, silindrik, konik), ötürmə nisbəti, çıxış momenti (Nm), yağ tipi və həcmi</td><td>Mexanik</td></tr>
+<tr><td>Kəmər / konveyer lenti</td><td>tip (pazvari, dişli, düz lent), profil, uzunluq, en (mm), material (qida üçün yararlı)</td><td>Mexanik</td></tr>
+<tr><td>Rulman</td><td>işarə (məs. 6205), daxili/xarici diametr, en (mm)</td><td>Mexanik</td></tr>
+<tr><td>Nasos</td><td>tip (mərkəzdənqaçma, həcmi), məhsuldarlıq (m³/s), basqı (m), mühərrik kodu, kipləyici tipi</td><td>Mexanik</td></tr>
+<tr><td>Klapan</td><td>tip (kürəli, kəpənək, membranlı), DN, PN, material, idarə (əl ilə, pnevmatik, elektrik)</td><td>Mexanik / Avtomatika</td></tr>
+<tr><td>Aktuator</td><td>tip (pnevmatik, elektrik), moment (Nm) və ya güc, idarə siqnalı (24 V DC, 4–20 mA), hava təzyiqi (bar)</td><td>Avtomatika</td></tr>
+<tr><td>Sensor</td><td>ölçülən kəmiyyət, ölçmə diapazonu, vahid, çıxış siqnalı (4–20 mA, diskret, IO-Link), qoşulma, qida üçün yararlılıq</td><td>Avtomatika</td></tr>
+<tr><td>Tezlik çeviricisi</td><td>güc (kW), gərginlik, idarə olunan mühərrik kodu, rabitə (Profinet, Modbus)</td><td>Elektrik / Avtomatika</td></tr>
+</tbody></table></div>
+
+<h3>Kadr hesabı (metod)</h3>
+<ol>
+<li>Postlar cədvəlindən: <b>bir növbədə lazım olan adam sayı</b> = postlardakı operatorlar + növbə rəisi + növbəli texniklər (elektrik, avtomatika, mexanik — növbədə olacaqlarsa).</li>
+<li><b>Briqada sayı</b> növbə rejimindən: 7 gün × 24 saat işləyən zavodda həftədə 168 saat örtülməlidir; bir işçinin həftəlik norması ilə bölünür və yuxarı yuvarlaqlaşdırılır. Seçdiyiniz rejimin hesabını göstərin.</li>
+<li><b>Növbəli heyət</b> = bir növbədəki say × briqada sayı.</li>
+<li><b>Ehtiyat</b>: məzuniyyət və xəstəlik üçün əlavə (faizi qrup seçir və səbəbini yazır).</li>
+<li><b>Gündüz heyəti</b>: baş mühəndis, anbardar, laborant, admin və s. — ayrıca sayılır.</li>
+<li>Cəm = növbəli heyət + ehtiyat + gündüz heyəti. Hər addımın rəqəmi 08_kadr_hesabi.md-də göstərilir.</li>
+</ol>
+
+<h3>Baza cədvəlləri</h3>
+<pre>users          (id, login, ad, parol_hash, vezife_kodu, briqada)
+zones          (kod, ad, sahe_m2, funksiya, gigiyena_sinfi)
+posts          (kod, ad, zonalar, novbede_nefer, vezife_kodu)
+checklist      (id, post_kodu, sira, bend, cavab_tipi, vahid)
+equipment      (tag, ad, zona_kodu, tip, kritiklik)
+components     (tag, qurgu_tag, kateqoriya, ad, atributlar, ehtiyat_hisse_kodu)
+spare_parts    (kod, ad, kateqoriya, atributlar, vahid, min_qaliq, max_qaliq, ref)
+stock_moves    (id, ehtiyat_hisse_kodu, miqdar, nov, nasazliq_id, user_id, vaxt)
+shifts         (id, briqada, novbe_reisi_id, baslama, bitme, status)
+shift_checks   (id, shift_id, user_id, post_kodu, bend_id, cavab, qeyd, vaxt)
+handovers      (id, shift_id, veren_id, qebul_eden_id, istehsal, dayanmalar, qeyd, vaxt)
+fault_types    (kod, kateqoriya, ad, kime_oturulur)
+faults         (id, komponent_tag, qurgu_tag, nov_kodu, tesvir, acan_id, texnik_id,
+                status, dayanma, dayanma_deq, sebeb, gorulen_is, acilma, baglanma)
+work_logs      (id, shift_id, user_id, qurgu_tag, is, baslama, bitme, qeyd)</pre>
+<p class="sm mut">Qalıq = <code>SUM(stock_moves.miqdar)</code> material üzrə. Ayrıca “qalıq” sütunu saxlanmır.</p>
+</div></section>
+
+<section class="band" id="ai" style="border-top:1px solid var(--ln)"><div class="wrap">
+<h2>AI: bir həftədə nə realdır</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Variant</th><th>Nə edir</th><th>Nə lazımdır</th><th>Qərar</th></tr></thead><tbody>
+<tr><td>Oxşar nasazlıq axtarışı</td><td>Yeni nasazlığa keçmişdən oxşar halları və həllini təklif edir</td><td>scikit-learn, 15+ nümunə nasazlıq</td><td>Məcburi</td></tr>
+<tr><td>Qayda əsaslı xəbərdarlıqlar</td><td>Təkrarlanan nasazlıq, aşağı qalıq, gecikən təhvil</td><td>Yalnız SQL sorğuları</td><td>Məcburi</td></tr>
+<tr><td>Növbə xülasəsi (LLM)</td><td>Növbə qeydlərindən mətn xülasə hazırlayır</td><td>LLM API açarı, internet</td><td>Seçimli</td></tr>
+<tr><td>Sensor anomaliyası</td><td>Sensor qiymətlərində qeyri-adi halları tapır</td><td>Sensor məlumatı (simulyator)</td><td>Bu həftə yox, növbəti mərhələ</td></tr>
+</tbody></table></div>
+<p class="sm">Qayda: AI yalnız təklif edir; qərarı və təsdiqi insan verir. AI heç bir qeydi silmir və ya dəyişmir.</p>
+<div class="row" style="margin-top:16px"><button class="b" id="rs">Qeyd edilmiş addımları sıfırla</button></div>
+</div></section>
+
+<script>
+{
+const ST=[['A','Razılaşma','hamı birlikdə'],['B','Struktur I','5 paralel iş'],['C','Struktur II','paralel, B-yə əsaslanır'],['D','Struktur tamamlanır','yoxlama və darvaza'],['E','Platforma modulları','paralel, D5-dən sonra'],['F','AI və idarəetmə','paralel'],['G','Təhvil','hamı birlikdə']];
+const W=['T1','T2','T3','T4','T5'];
+const X=[
+{id:'A1',m:'A',w:'all',t:'Başlanğıc razılaşması',dep:[],gate:1,s:[
+'Təqdimatı birlikdə oxuyun: 8 mərhələ, hər mərhələnin sexi və avadanlığı.',
+'<a href="#bosluqlar">Sənəddəki boşluqlar</a> cədvəlinin 1–4 və 8-ci bəndləri üzrə qərar verin (5–7 B1-də həll olunur).',
+'<a href="#sablonlar">Kod qaydalarını</a> qəbul edin; hamı bu kodlarla işləyəcək.',
+'Rolları paylayın (T1–T5) və texnologiyanı təsdiqləyin.',
+'Repo və <code>docs/</code> qovluğunu yaradın, linki paylaşın.'],o:'docs/00_razilasma.md',k:'Hər kəs kod qaydalarını və öz ilk tapşırığını bilir'},
+
+{id:'B1',m:'B',w:['T1'],t:'Zavod planı: zonalar və proses axını',dep:['A1'],s:[
+'Təqdimatdakı 8 mərhələdən zonaların siyahısını çıxarın (A1-də seçilmiş bölgüyə görə): xammal qəbulu və anbarı, qovurma, çatlatma, üyütmə, konşlama, temperləmə, qəlibləmə və soyutma, qablaşdırma, hazır məhsul anbarı.',
+'Çatışmayan zonaları əlavə edin (boşluqlar cədvəli, 5-ci bənd): şəkər, süd tozu və kakao yağı anbarı, qablaşdırma materialı anbarı, ehtiyat hissə anbarı, laboratoriya, utilitlər otağı, soyunma və gigiyena, ofis və idarəetmə otağı, qabıq və tullantı sahəsi, yükləmə.',
+'Hər zonaya ölçü verin (fərziyyə) və U formalı axını saxlayaraq planı kağızda və ya draw.io-da çəkin (<code>02_plan_eskiz.png</code>). Təkrar emal axınını (qüsurlu plitələr → temperləmə) göstərin.',
+'Hər zona üçün <code>01_zonalar.csv</code>-də sətir: kod, ad, sahə (m²), funksiya, daxil olan və çıxan material, gigiyena sinfi, operator postu varmı.',
+'Gigiyena sinfini seçin: xam (qovurmaya qədər — çirkli paxla), təmiz (qovurmadan sonra), ümumi (anbar, ofis), tullantı. Süd tozu olan zonaları allergen kimi işarələyin. Hər seçimin səbəbini yazın.',
+'Proses axını (<code>02_proses_axini.md</code>): paxladan plitəyə zonaların ardıcıllığı, hər keçiddə nə ötürülür (paxla, nibs, kakao kütləsi, şokolad kütləsi, plitə). Ayrıca qabıq, qablaşdırma materialı, işçi və təkrar emal axınları.'],o:'01_zonalar.csv, 02_plan_eskiz.png, 02_proses_axini.md',k:'Hər zonanın kodu, ölçüsü, sinfi və səbəbi var; plan U axınını göstərir'},
+{id:'B2',m:'B',w:['T2'],t:'Vəzifələr, təşkilati sxem, növbə rejimi',dep:['A1'],s:[
+'<code>03_vezifeler.csv</code>: kod, ad, kimə tabedir, növbəli və ya gündüz, əsas vəzifələr (3–5 bənd), platforma rolu.',
+'Minimum siyahı: baş mühəndis, növbə rəisi, proses operatoru, elektrik, avtomatika (KİP) mühəndisi, mexanik, anbardar, laborant, sistem administratoru. Əlavə vəzifə lazımdırsa səbəbini yazın.',
+'Təşkilati sxem (draw.io və ya kağız → <code>04_teskilati_sxem.png</code>): baş mühəndis → növbə rəisləri → operatorlar; baş mühəndis → texniki xidmət; anbar.',
+'Növbə rejimini seçin və əsaslandırın: 24/7 (3 × 8 saat) yoxsa gündə 2 növbə.'],o:'03_vezifeler.csv, 04_teskilati_sxem.png',k:'Hər vəzifənin rəhbəri və platforma rolu var; rejim seçilib'},
+{id:'B3',m:'B',w:['T3'],t:'Qurğu siyahısı və kritiklik',dep:['A1'],s:[
+'İyerarxiya: Zavod → Zona → Qurğu → Komponent.',
+'Təqdimatdakı avadanlığı <code>05_qurgular.csv</code>-ə köçürün: sıralama xətti, ələk, qovurma aparatı, çatladıcı, winnower, üyüdücü, rulonlu rafinator, konş, vibrasiyalı ələk, temperləyici, qəliblər, soyuducu tunel, bükmə maşını.',
+'Təqdimatda olmayan, amma prosesin işləməsi üçün lazım olanları əlavə edin və hər birinin yanında “sənəddə yoxdur, əlavə etdik, səbəb: …” yazın: kütlə çənləri və nasoslar, qızdırılan boru kəmərləri, konveyerlər, tərəzilər, kakao yağı presi (A1 qərarından asılı), qutulama, isti su qazanı, soyuducu qurğu, kompressor.',
+
+'Hər konveyeri ayrıca qurğu kimi yazın — motor, kəmər, reduktor onlardadır.',
+'Kritiklik: A — dayansa xətt dayanır, B — xətt yavaşlayır, C — təsiri yoxdur. Qrupla razılaşdırın.'],o:'05_qurgular.csv',k:'Plandakı hər qurğunun tag-ı, zonası və kritikliyi var'},
+{id:'B4',m:'B',w:['T4'],t:'Repo və Flask skeleti',dep:['A1'],s:[
+'Qovluqlar: <code>app/</code>, <code>docs/</code>, <code>data/</code>, <code>README.md</code>, <code>requirements.txt</code> (Flask, Flask-Login).',
+'<code>flask run</code> → “Şirə zavodu platforması” səhifəsi açılır.',
+'README-də işə salma qaydası; hər tələbə öz noutbukunda yoxlayır.'],o:'İşləyən skelet',k:'Tətbiq 5 noutbukun hamısında açılır'},
+{id:'B5',m:'B',w:['T5'],t:'Ekran siyahısı və eskizlər',dep:['A1'],s:[
+'Ekranlar: giriş, ana panel (rola görə), növbə qəbulu (çeklist), növbə təhvili, nasazlıqlar, nasazlıq kartı, anbar qalıqları, anbar hərəkəti, struktur (zona → qurğu → komponent), zavod planı, idarə paneli.',
+'Hər ekranın sadə eskizi: sahələr, düymələr, kim görür.',
+'Eskizləri T2 ilə yoxlayın: hər rol öz işini görə bilirmi?'],o:'docs/ekranlar/',k:'Hər ekranın eskizi və istifadəçi rolu var'},
+
+{id:'C1',m:'C',w:['T1'],t:'Operator postları və çeklistlər',dep:['B1','B3'],s:[
+'Post — operatorun növbə boyu cavabdeh olduğu yer. Hansı zonaları bir operator idarə edə bilər, qərar verin və səbəbini yazın.',
+'<code>06_postlar.csv</code>: kod, ad, zonalar, qurğular, operatorun yeri (planda nöqtə və ya HMI paneli), növbədə neçə nəfər, tələb olunan vəzifə, səbəb.',
+'Hər post üçün qəbul çeklisti (<code>07_ceklist.csv</code>): 3–8 bənd, cavab “hə/yox” və ya rəqəm.'],o:'06_postlar.csv, 07_ceklist.csv',k:'Postu olmayan zonanın səbəbi yazılıb; hər postun çeklisti var'},
+{id:'C2',m:'C',w:['T2'],t:'Səlahiyyət matrisi və iş axınları',dep:['B2','B5'],s:[
+'<code>09_selahiyyet.csv</code>: sətir — rol, sütun — modul (növbə, nasazlıq, iş jurnalı, anbar, struktur, istifadəçilər). Xana: <code>-</code> görmür, <code>O</code> oxuyur, <code>Y</code> yazır, <code>T</code> təsdiqləyir.',
+'İş axınları (<code>10_is_axinlari.md</code>), addım-addım kim nə edir: növbə qəbulu və təhvili; nasazlıq (açılır → qəbul → icra → bağlanır); ehtiyat hissənin götürülməsi; anbara mədaxil.',
+'Təhvil formasının sahələri: istehsal miqdarı, dayanmalar, açıq nasazlıqlar, yarımçıq işlər, növbəti növbəyə qeyd. Məcburiləri ayırın.'],o:'09_selahiyyet.csv, 10_is_axinlari.md',k:'Hər modul üçün hər rolun hüququ yazılıb'},
+{id:'C3',m:'C',w:['T2'],t:'Kadr hesabı və növbə qrafiki',dep:['B2','C1'],s:[
+'Postlardan bir növbədə lazım olan adam sayını tapın (metod: <a href="#sablonlar">Kadr hesabı</a>).',
+'Briqada sayını növbə rejimindən hesablayın; iş saatlarını Əmək Məcəlləsinin normasına görə yoxlayın.',
+'Hesabı addım-addım <code>08_kadr_hesabi.md</code>-də göstərin; briqadaları (A, B, C…) və 1 aylıq qrafiki qurun.'],o:'08_kadr_hesabi.md, növbə qrafiki',k:'Hər rəqəm hesabla əsaslandırılıb; qrafik ayı boşluqsuz örtür'},
+{id:'C4',m:'C',w:['T3'],t:'Komponentlər və texniki atributlar',dep:['B3'],s:[
+'Hər qurğunun içindəki komponentləri yazın (<code>11_komponentler.csv</code>): mühərrik, reduktor, kəmər, rulman, zəncir, nasos, klapan, aktuator, sensor, tezlik çeviricisi.',
+'Atributları kateqoriyaya görə doldurun (<a href="#sablonlar">Texniki atributlar</a>).',
+'Real kataloqdan götürülən dəyər üçün <code>menbe</code> sütununa link; götürülməyən üçün <code>fərziyyə</code>.',
+'Ən azı A kritiklikli bütün qurğular tam açılmalıdır; B və C vaxt qaldıqca.'],o:'11_komponentler.csv',k:'Hər A qurğusunun komponentləri və atributları var'},
+{id:'C5',m:'C',w:['T3'],t:'Ehtiyat hissə kataloqu',dep:['C4'],s:[
+'Eyni komponentləri bir material kodunda birləşdirin (məs. 4 konveyerdə eyni motor → bir kod).',
+'<code>12_ehtiyat_hisseler.csv</code>: kod, ad, kateqoriya, atributlar, vahid, min və max qalıq, rəf, səbəb.',
+'Qayda: A qurğusunun komponenti üçün ehtiyat mütləq saxlanır; B və C üçün qrup qərar verir.',
+'Sərf materiallarını əlavə edin: yağ, filtr kartuşu, conta, CIP kimyəvi maddəsi (litr, ədəd, kq).'],o:'12_ehtiyat_hisseler.csv',k:'Hər komponentin ya ehtiyat kodu, ya “saxlanmır, səbəb” qeydi var'},
+{id:'C6',m:'C',w:['T4'],t:'Baza sxemi və CSV idxalı',dep:['B4','B1','B3'],s:[
+'Cədvəlləri yaradın (<a href="#sablonlar">Baza cədvəlləri</a>). Sahə adlarını CSV sütunları ilə eyni edin.',
+'<code>seed.py</code>: <code>docs/*.csv</code> fayllarını oxuyub bazanı sıfırdan qurur.',
+'Hazır olmayan CSV-lər üçün 3 sətirlik test faylı yazın.'],o:'seed.py, models.py',k:'<code>python seed.py</code> xətasız işləyir'},
+{id:'C7',m:'C',w:['T5'],t:'Əsas dizayn və giriş səhifəsi',dep:['B4','B5'],s:[
+'<code>base.html</code>: başlıq, istifadəçi adı və rolu, rola görə menyu, çıxış.',
+'Giriş səhifəsinin görünüşü və xəta mesajı.',
+'Planşet üçün böyük düymələr; zona rəngləri planla eyni.'],o:'base.html, login.html',k:'Şablon bütün səhifələrdə işlənir'},
+
+{id:'D1',m:'D',w:['T3'],t:'Nasazlıq kataloqu və başlanğıc qalıqlar',dep:['C4','C5'],s:[
+'<code>14_nasazliqlar.csv</code>: komponent kateqoriyası üzrə tipik nasazlıqlar, əlamət, kimə ötürülür (elektrik, avtomatika, mexanik). Mənbə: dərslik, kataloq və ya müəllim.',
+'<code>15_qaliqlar.csv</code>: hər ehtiyat hissənin başlanğıc qalığı. Demo üçün bir hissə minimuma yaxın olsun.'],o:'14_nasazliqlar.csv, 15_qaliqlar.csv',k:'Hər komponent kateqoriyasının ən azı 2 nasazlığı var'},
+{id:'D2',m:'D',w:['T2'],t:'Test istifadəçiləri',dep:['B2','C3'],s:[
+'<code>13_istifadeciler.csv</code>: hər vəzifədən ən azı 1 istifadəçi, briqadası ilə. Adların uydurma olduğunu faylın başında qeyd edin.',
+'Parollar CSV-də saxlanmır, seed zamanı yaradılır.'],o:'13_istifadeciler.csv',k:'Hər rol ən azı bir istifadəçi ilə təmsil olunub'},
+{id:'D3',m:'D',w:['T1','T5'],t:'İnteraktiv zavod planı (HTML)',dep:['B1','B3','C1'],s:[
+'B1-dəki eskizdən HTML/SVG plan qurun: zonalar ölçüyə uyğun, U formalı material axını, təkrar emal axını.',
+'Hər zonaya klik → kart: kod, funksiya, gigiyena sinfi, allergen işarəsi, postlar, qurğular (01, 05, 06 CSV-lərdən).',
+'Operator postlarını planda nöqtə ilə göstərin.',
+'Planı platformaya <code>/plan</code> səhifəsi kimi qoşun.'],o:'plan.html platformada',k:'Hər zona kartı CSV ilə üst-üstə düşür'},
+{id:'D4',m:'D',w:['T4'],t:'Giriş və rollar',dep:['C6','C2','C7'],s:[
+'Flask-Login; parollar <code>werkzeug.security</code> ilə hash edilir.',
+'Rol yoxlaması dekoratoru; səlahiyyət matrisi koda köçürülür.'],o:'İşlək giriş',k:'Hər test istifadəçisi yalnız öz menyusunu görür'},
+{id:'D5',m:'D',w:'all',t:'Struktur yoxlaması → struktur v1.0',dep:['B1','B2','C1','C2','C3','C5','D1','D2'],gate:1,s:[
+'Hər qurğunun zonası var? Postu olmayan zonanın səbəbi yazılıb?',
+'Hər postun hər növbədə operatoru var? Kadr sayı qrafiklə uyğundur?',
+'Hər komponentin ehtiyat kodu və ya “saxlanmır” qeydi var?',
+'Kodlar təkrarlanmır, <code>seed.py</code> real fayllarla işləyir?',
+'Hər rəqəmin mənbəyi və ya səbəbi var?',
+'Müəllim təsdiqindən sonra <code>git tag struktur-v1.0</code>. Bundan sonra struktur yalnız qrupun razılığı ilə dəyişir.'],o:'struktur-v1.0',k:'Müəllim təsdiqləyib'},
+
+{id:'E1',m:'E',w:['T2','T4'],t:'Növbə modulu (backend)',dep:['D5','D4'],s:[
+'Növbə: briqada, növbə rəisi, başlama, bitmə, status. Bir xəttdə eyni anda bir açıq növbə.',
+'Qəbul: operator postunu seçir, çeklisti doldurur; “yox” cavabında qeyd məcburidir.',
+'Təhvil: açıq nasazlıqlar avtomatik əlavə olunur; növbəti növbə rəisi təsdiqləyənə qədər yeni növbə açılmır.',
+'Hər addım kim və nə vaxt ilə qeyd olunur.'],o:'Növbə API və marşrutları',k:'Bir növbə qəbul edilib və təhvil verilib'},
+{id:'E2',m:'E',w:['T5'],t:'Növbə ekranları',dep:['D4','C7'],s:[
+'E1 ilə sahə adlarını razılaşdırıb paralel başlayın.',
+'Növbə paneli (kim, hansı postda), çeklist ekranı, təhvil forması, tarixçə.'],o:'Növbə ekranları',k:'Operator planşetdə çeklisti 2 dəqiqəyə doldurur'},
+{id:'E3',m:'E',w:['T1'],t:'Struktur səhifələri',dep:['D5','D4'],s:[
+'Zona → qurğular → komponent kartı (atributlar, ehtiyat hissə, qalıq).',
+'Tag kodu və adla axtarış.'],o:'Struktur səhifələri',k:'Hər komponentə 3 klikdə çatmaq olur'},
+{id:'E4',m:'E',w:['T4','T5'],t:'Nasazlıq modulu',dep:['D5','D4','D1'],s:[
+'Açmaq: zona → qurğu → komponent, kataloqdan növ, təsvir, dayanma var/yox.',
+'Status: açıq → qəbul edildi → icrada → bağlandı (səbəb, görülən iş, dayanma dəqiqəsi). Axın C2-yə uyğun.',
+'Növə görə avtomatik ötürmə: elektrik, avtomatika, mexanik.',
+'Siyahı və filtrlər; rola görə “mənim işlərim”.'],o:'Nasazlıq modulu',k:'Demo ssenarisinin 2 və 6-cı addımları işləyir'},
+{id:'E5',m:'E',w:['T3'],t:'Anbar: qalıqlar',dep:['D5','D4'],s:[
+'Hərəkət cədvəli: mədaxil (+), məxaric (−), inventarizasiya düzəlişi. Qalıq hərəkətlərin cəmidir, ayrıca saxlanmır.',
+'Qalıqlar ekranı: material, qalıq, min, rəf; minimumdan aşağı qırmızı.'],o:'Anbar ekranı',k:'Qalıq yalnız hərəkətlərdən hesablanır'},
+{id:'E6',m:'E',w:['T3'],t:'Anbar hərəkətləri və nasazlığa bağlama',dep:['E5','E4'],s:[
+'Məxaric nasazlıq kartından edilir, hissə nasazlığa bağlanır.',
+'Qalıq minimumdan aşağı → xəbərdarlıq (anbardar, baş mühəndis).',
+'Mədaxil forması və hərəkət tarixçəsi.'],o:'Anbar hərəkətləri',k:'Demo ssenarisinin 4–5-ci addımları işləyir'},
+{id:'E7',m:'E',w:['T2'],t:'Test ssenariləri və nümunə məlumat',dep:['E1','E4'],s:[
+'Hər rol üçün ssenari: addım, gözlənilən nəticə, alınan nəticə.',
+'Platformaya 1 həftəlik nümunə məlumat daxil edin: növbələr, 15–20 nasazlıq (bəziləri eyni qurğuda təkrar), anbar hərəkətləri. F1 bu məlumatsız işləmir.'],o:'Test cədvəli, nümunə məlumat',k:'Bazada ən azı 15 bağlı nasazlıq var'},
+{id:'E8',m:'E',w:['T1'],t:'Plan inteqrasiyası',dep:['D3','E4'],s:[
+'Zonanın rəngi vəziyyətə görə: nasazlıq yoxdur / açıq nasazlıq / dayanma.',
+'Zonaya klik → açıq nasazlıqlar və növbədəki operator.'],o:'Canlı plan',k:'Nasazlıq açılanda zona rəngi dəyişir'},
+
+{id:'F1',m:'F',w:['T5','T4'],t:'AI: oxşar nasazlıq axtarışı',dep:['E4','E7'],s:[
+'Yeni nasazlıq açılanda keçmiş bağlı nasazlıqlardan ən oxşar 3-ü həlli ilə göstərilir.',
+'Metod: scikit-learn TF-IDF + kosinus oxşarlığı (təsvir mətni + qurğu tipi). API açarı və internet lazım deyil.',
+'Hər təklifdə mənbə nasazlığa keçid var.'],o:'ai/oxsar.py',k:'10 test nasazlığının əksəriyyətində təklif mənalıdır (qrup yoxlayır)'},
+{id:'F2',m:'F',w:['T4'],t:'Qayda əsaslı xəbərdarlıqlar',dep:['E1','E4','E6'],s:[
+'Qaydalar: eyni qurğuda qısa müddətdə təkrarlanan nasazlıqlar; qalıq minimumdan aşağı; gecikən təhvil.',
+'Hədləri qrup seçir və səbəbini yazır.'],o:'Xəbərdarlıqlar',k:'Hər qayda test məlumatı ilə işə düşür'},
+{id:'F3',m:'F',w:['T5'],t:'Növbə xülasəsi (LLM, seçimli)',dep:['E1'],opt:1,s:[
+'Yalnız müəllim API açarı verərsə.',
+'Növbə qeydlərindən qısa xülasə; növbə rəisi redaktə edib təsdiqləyir, təsdiqsiz heç nə yazılmır.'],o:'Xülasə düyməsi',k:'Xülasədəki hər bənd mənbə qeydə bağlıdır'},
+{id:'F4',m:'F',w:['T1'],t:'İdarə paneli (baş mühəndis)',dep:['E1','E4','E6','F2'],s:[
+'Növbədəkilər, açıq nasazlıqlar (kritikliyə görə), zonalar üzrə dayanma, anbar və qayda xəbərdarlıqları.'],o:'İdarə paneli',k:'Demo ssenarisinin 8-ci addımı işləyir'},
+{id:'F5',m:'F',w:['T3'],t:'Anbar hesabatı',dep:['E6'],s:[
+'Sərfiyyat: hansı hissə, nə qədər, hansı qurğuya.',
+'Sifariş siyahısı: minimumdan aşağı olanlar, miqdar = max − qalıq.'],o:'Anbar hesabatı',k:'Sifariş siyahısı qalıqlarla üst-üstə düşür'},
+{id:'F6',m:'F',w:['T2'],t:'Növbə hesabatı',dep:['E1'],s:[
+'Çapa uyğun növbə hesabatı səhifəsi.',
+'E7 ssenarilərini işə salın, xətaları sahiblərinə verin.'],o:'Növbə hesabatı',k:'Növbə rəisi bir kliklə hesabat alır'},
+
+{id:'G1',m:'G',w:'all',t:'Rol oyunu testi',dep:['E2','E3','E8','F1','F2','F4','F5','F6'],gate:1,s:[
+'Hər tələbə bir rol oynayır; <a href="#netice">8 addımlıq ssenari</a> tam keçilir, sonra başqa qurğuda təkrar.',
+'Xətalar: ssenarini dayandırır (indi düzəlir), narahat edir (vaxt olsa), sonraya.'],o:'Test protokolu',k:'Ssenari dayanmadan keçir'},
+{id:'G2',m:'G',w:'all',t:'Düzəliş, README, təqdimat',dep:['G1'],s:[
+'Kritik xətaları düzəldin, ssenarini təkrar keçin.',
+'README: işə salma, test hesabları, struktur faylları, AI necə işləyir.',
+'Təqdimat (T2 toplayır): problem, struktur, platforma, AI, növbəti addımlar; hər kəs öz hissəsini danışır.'],o:'README, təqdimat',k:'Yeni adam README ilə sistemi işə salır'},
+{id:'G3',m:'G',w:'all',t:'Demo',dep:['G2'],s:[
+'Canlı demo; ehtiyat üçün əvvəlcədən ekran videosu.'],o:'Demo',k:'Müəllim qəbul edir'}];
+const CRIT=['A1','B3','C4','C5','D1','D5','E4','E7','F1','G1','G2','G3'];
+const by=Object.fromEntries(X.map(x=>[x.id,x])),$=i=>document.getElementById(i);
+X.forEach(x=>x.un=X.filter(y=>y.dep.includes(x.id)).map(y=>y.id));
+const K='sokolad-plan-tasks-v1';let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const done=x=>x.s.every((_,i)=>st[x.id+'.'+i]);
+const who=x=>x.w==='all'?'Hamı':x.w.join(' + ');
+const chip=x=>`<button class="ch${x.gate?' gate':''}${CRIT.includes(x.id)?' crit':''}${done(x)?' done':''}" data-id="${x.id}"><b>${x.id}${x.opt?' · seçimli':''}</b>${x.t}</button>`;
+let mh='<div></div>'+W.map(w=>`<div class="hd">${w}</div>`).join('');
+ST.forEach(([m,n,d])=>{const ts=X.filter(x=>x.m===m),ind=ts.filter(x=>x.w!=='all'),all=ts.filter(x=>x.w==='all');
+ const lab=`<div class="ml${'EFG'.includes(m)?' p':''}">${m}. ${n}<span>${d}</span></div>`;
+ if(ind.length)mh+=lab+W.map(w=>`<div class="cell">${ind.filter(x=>x.w.includes(w)).map(chip).join('')}</div>`).join('');
+ if(all.length)mh+=(ind.length?'<div></div>':lab)+`<div class="all">${all.map(chip).join('')}</div>`});
+$('map').innerHTML=mh;
+$('crit').innerHTML=CRIT.map(i=>`<a href="#k-${i}" style="color:var(--ink)">${i}</a>`).join(' → ');
+const links=a=>a.length?a.map(i=>`<a href="#k-${i}">${i}</a>`).join(''):'—';
+$('list').innerHTML=ST.map(([m,n,d])=>`<h3>${m}. ${n} <span class="mut sm" style="font-family:Inter">— ${d}</span></h3>`+X.filter(x=>x.m===m).map(x=>{
+ const par=X.filter(y=>y.m===x.m&&y!==x&&!x.dep.includes(y.id)&&!x.un.includes(y.id)).map(y=>y.id);
+ return `<div class="task" id="k-${x.id}"><header><span class="id">${x.id}</span><span class="who">${who(x)}</span>${x.t}${x.gate?' <span class="mut sm">· darvaza</span>':''}${x.opt?' <span class="mut sm">· seçimli</span>':''}</header><div class="bd">
+ <div class="rel"><div><b>Gözləyir</b>${links(x.dep)}</div><div><b>Açır</b>${links(x.un)}</div><div><b>Paralel işləyir</b>${links(par)}</div></div>
+ <ul class="steps">${x.s.map((s,i)=>`<li${st[x.id+'.'+i]?' class="d"':''}><input type="checkbox" data-k="${x.id}.${i}" aria-label="Görüldü"${st[x.id+'.'+i]?' checked':''}><span>${s}</span></li>`).join('')}</ul>
+ <p class="out"><b>Nəticə:</b> ${x.o}<br><b>Hazır sayılır:</b> ${x.k}</p></div></div>`}).join('')).join('');
+function upd(){const t=X.reduce((a,x)=>a+x.s.length,0),d=Object.values(st).filter(Boolean).length,p=Math.round(d/t*100);$('pb').style.width=p+'%';$('pt').textContent=p+'%';
+ document.querySelectorAll('.ch').forEach(c=>c.classList.toggle('done',done(by[c.dataset.id])))}
+$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st[k]=e.target.checked;e.target.closest('li').classList.toggle('d',e.target.checked);try{localStorage.setItem(K,JSON.stringify(st))}catch(_){}upd()});
+let sel=null;
+$('map').addEventListener('click',e=>{const c=e.target.closest('.ch');if(!c)return;const id=c.dataset.id,x=by[id];
+ document.querySelectorAll('.ch').forEach(q=>q.classList.remove('hl-me','hl-dep','hl-un'));
+ if(sel===id){sel=null;$('selinfo').textContent='';return}sel=id;$('selinfo').innerHTML=`<b>${id}</b> ${x.t} · gözləyir: ${x.dep.join(', ')||'—'} · açır: ${x.un.join(', ')||'—'} · <a href="#k-${id}">karta keç</a>`;
+ document.querySelectorAll('.ch').forEach(q=>{const i=q.dataset.id;if(i===id)q.classList.add('hl-me');else if(x.dep.includes(i))q.classList.add('hl-dep');else if(x.un.includes(i))q.classList.add('hl-un')})});
+$('rs').onclick=()=>{st={};document.querySelectorAll('.steps input').forEach(i=>{i.checked=false;i.closest('li').classList.remove('d')});try{localStorage.removeItem(K)}catch(_){}upd()};
+upd();
+}
+</script>
+</body></html>

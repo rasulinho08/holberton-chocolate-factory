@@ -1,0 +1,34 @@
+kod,kateqoriya,ad,elamet,kime_oturulur,menbe
+NZ-MOT-01,Elektrik mühərriki,Qızma,"Gövdə həddindən artıq isti, istilik qoruması açır",ELEKTRIK,fərziyyə
+NZ-MOT-02,Elektrik mühərriki,"Səs, titrəmə",Qeyri-adi uğultu və ya vibrasiya,MEXANIK,fərziyyə
+NZ-MOT-03,Elektrik mühərriki,Qoruma açır (aşırı cərəyan),"Avtomat açar işə düşür, mühərrik dayanır",ELEKTRIK,fərziyyə
+NZ-MOT-04,Elektrik mühərriki,İşə düşmür,"Gərginlik var, mühərrik fırlanmır",ELEKTRIK,fərziyyə
+NZ-RED-01,Reduktor,"Səs, titrəmə","Güclü səs, korpus titrəyir",MEXANIK,fərziyyə
+NZ-RED-02,Reduktor,Yağ sızması,Korpusda və ya valın çıxışında yağ izi,MEXANIK,fərziyyə
+NZ-RED-03,Reduktor,Qızma,"Korpus normadan isti, yağ qaralır",MEXANIK,fərziyyə
+NZ-RED-04,Reduktor,Çıxış valı fırlanmır,"Mühərrik işləyir, yük hərəkət etmir",MEXANIK,fərziyyə
+NZ-KMR-01,Kəmər / konveyer lenti,Kəmər sürüşür,"Mühərrik fırlanır, ötürülən hissə yavaş və ya dayanıb",MEXANIK,fərziyyə
+NZ-KMR-02,Kəmər / konveyer lenti,Kəmər qırılıb,"Ötürmə yoxdur, kəmər qırıqdır",MEXANIK,fərziyyə
+NZ-KMR-03,Kəmər / konveyer lenti,"Titrəmə, səs",İşə düşəndə titrəmə və ya cırıltı,MEXANIK,fərziyyə
+NZ-KMR-04,Kəmər / konveyer lenti,Lent yana gedir,Konveyer lenti bir tərəfə sürüşür,MEXANIK,fərziyyə
+NZ-KMR-05,Kəmər / konveyer lenti,"Aşınma, çat","Səthdə çat, kənarda sürtülmə",MEXANIK,fərziyyə
+NZ-RUL-01,Rulman,"Səs, guruldama",Fırlanma zamanı guruldama,MEXANIK,fərziyyə
+NZ-RUL-02,Rulman,Qızma,Yataq sahəsi normadan isti,MEXANIK,fərziyyə
+NZ-RUL-03,Rulman,"Boşluq, vibrasiya","Valın yan hərəkəti, vibrasiya",MEXANIK,fərziyyə
+NZ-NAS-01,Nasos,Sızma,Valın kipləyicisindən məhsul və ya su sızır,MEXANIK,fərziyyə
+NZ-NAS-02,Nasos,Məhsuldarlıq düşüb,Axın və ya təzyiq normadan azdır,MEXANIK,fərziyyə
+NZ-NAS-03,Nasos,"Səs, titrəmə","Kavitasiya səsi, vibrasiya",MEXANIK,fərziyyə
+NZ-NAS-04,Nasos,Qızma,Gövdə və ya yataq normadan isti,MEXANIK,fərziyyə
+NZ-VAL-01,Klapan,Açılmır və ya bağlanmır,"Komanda var, klapan hərəkət etmir",AVTOMAT,fərziyyə
+NZ-VAL-02,Klapan,Sızdırır,Bağlı vəziyyətdə axın keçir,MEXANIK,fərziyyə
+NZ-VAL-03,Klapan,Hava sızması,Pnevmatik birləşmədə hava fısıltısı,MEXANIK,fərziyyə
+NZ-AKT-01,Aktuator,Hərəkət etmir,"Siqnal var, aktuator hərəkət etmir",AVTOMAT,fərziyyə
+NZ-AKT-02,Aktuator,Yavaş işləyir,Gec açılır və ya bağlanır,MEXANIK,fərziyyə
+NZ-AKT-03,Aktuator,Mövqe siqnalı səhvdir,Geri-bildirmə faktiki mövqeyə uyğun deyil,AVTOMAT,fərziyyə
+NZ-SEN-01,Sensor,Göstərici yanlışdır,Göstərici real qiymətdən fərqlənir,AVTOMAT,fərziyyə
+NZ-SEN-02,Sensor,Siqnal yoxdur,Çıxış siqnalı (4–20 mA) yoxdur,AVTOMAT,fərziyyə
+NZ-SEN-03,Sensor,Göstərici dalğalanır,Qiymət qeyri-sabitdir,AVTOMAT,fərziyyə
+NZ-FRC-01,Tezlik çeviricisi,Xəta kodu verir,"Ekranda xəta kodu, mühərrik dayanır",ELEKTRIK,fərziyyə
+NZ-FRC-02,Tezlik çeviricisi,Aşırı qızma,"Çevirici qızır, gücü məhdudlaşdırır",ELEKTRIK,fərziyyə
+NZ-FRC-03,Tezlik çeviricisi,Rabitə itkisi,Nəzarətçi ilə rabitə kəsilir,AVTOMAT,fərziyyə
+NZ-FRC-04,Tezlik çeviricisi,Mühərriki idarə etmir,"Komanda var, mühərrik fırlanmır",ELEKTRIK,fərziyyə

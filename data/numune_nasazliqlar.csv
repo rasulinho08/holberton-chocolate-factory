@@ -1,0 +1,19 @@
+qurgu_tag,komponent_tag,nov_kodu,status,tesvir
+QOV-01,QOV-01-MTR01,elektrik,aciq,Qovurma barabani muherriki qizma zamani termoreleni atir
+QOV-01,QOV-01-SEN02,avtomat,qebul,Giris temperatur vericisi 12 C asagi gosterir
+QOV-01,QOV-01-RED01,mexanik,bagli,Reduktor yag seviyyesi minimuma dusub yag elave olundu
+CAT-01,CAT-01-LNT01,mexanik,icrada,Kakao qabigi ayirma konveyer lentinde yan surtunme var
+CAT-01,CAT-01-KLN01,mexanik,aciq,Catlatma valslari arasinda bosluq deyisken qalir
+DOZ-01,DOZ-01-TND01,avtomat,qebul,Tund sokolad dozatorunun ceki kalibrlenmesi surusub
+DOZ-01,DOZ-01-KLN02,elektrik,bagli,Dozalama klapaninin kontakti oksidlesmisdi temizlendi
+RAF-01,RAF-01-VAL01,mexanik,icrada,Rafina valslarinda mikro-vibrasiya ve ses artir
+RAF-01,RAF-01-SOY01,avtomat,aciq,Soyutma suyu klapani tam acilmir temperatur yukselir
+KNS-01,KNS-01-QIZ01,elektrik,qebul,Konslama qazaninin isitme elementi gec qizir
+KNS-01,KNS-01-MTR01,mexanik,bagli,Qarisdirici per reduktorunda yungul sizinti aradan qaldirildi
+TMP-01,TMP-01-SEN01,avtomat,aciq,Temper zonasinda deqiq soyutma PID tenzimlenmesi gecikir
+TMP-01,TMP-01-POM01,mexanik,icrada,Sokolad sirkulyasiya nasosunun tezyiqi dalgalanir
+QEL-01,QEL-01-KON01,mexanik,qebul,Qelibleme konveyerinin addim movqeyi 3 mm sapir
+QAB-01,QAB-01-SEN03,avtomat,aciq,Folqa bukucu foto-sensoru seffaf qablasdirmani buraxir
+QAB-01,QAB-01-QIZ02,elektrik,bagli,Istilikle yapisdirma ceninin termocutu deyisdirildi
+Z14-KMP-01,Z14-KMP-01-KLP01,mexanik,icrada,Kompressor cixisinda pnevmatik eks-klapan hava buraxir
+Z14-SOY-01,Z14-SOY-01-POM02,elektrik,aciq,Ciller dovresinin esas nasosu yuklenme zamani dayanir

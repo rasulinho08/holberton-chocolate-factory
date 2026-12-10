@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{#- D3 · Zavod planı (/plan). Məlumatı app/plan.py verir: m.zonalar, m.oxlar, m.etiketler, m.noqteler. -#}
+{% from "_makrolar.html" import gigiyena, zona_veziyyeti %}
+{% block title %}Zavod planı · {{ super() }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/plan.css') }}">{% endblock %}
+
+{% block content %}
+{% set acarlar = menyu|map(attribute='acar')|list %}
+<div class="setir plan-ust">
+  <h1>Zavod planı</h1>
+  <nav class="plan-gorunus" aria-label="Görünüş">
+    {%- for kod, ad in [('gigiyena', 'Gigiyena sinfi'), ('veziyyet', 'Vəziyyət')] -%}
+      <a class="seg{% if gorunus == kod %} on{% endif %}"
+         href="{{ url_for('plan.plan', gorunus=kod, zona=secilmis.kod if secilmis else None) }}"
+         {% if gorunus == kod %}aria-current="page"{% endif %}>{{ ad }}</a>
+    {%- endfor -%}
+  </nav>
+</div>
+
+{% for x in xeberdarliqlar %}
+  <div class="bildiris bildiris--xeberdarliq" role="status">{{ x }}</div>
+{% endfor %}
+<small id="plan-sync" role="status">
+  {{ 'Yenilənmə intervalı: 10 saniyə'
+     if m and m.canli
+     else 'Canlı məlumat hazırda əlçatan deyil.' }}
+</small>
+
+{% if m %}
+<div class="plan-duzum">
+  <div class="sutun">
+    <div class="plan plan-sahe">
+      {% for z in m.zonalar if z.stil %}
+        <a class="z {{ gigiyena(z.gigiyena_sinfi) if gorunus == 'gigiyena' else zona_veziyyeti(z.veziyyet) }}{% if z.kicik %} z-kicik{% endif %}"
+           href="{{ url_for('plan.plan', gorunus=gorunus, zona=z.kod) }}" style="{{ z.stil }}" data-zona="{{ z.kod }}"
+           {% if secilmis and secilmis.kod == z.kod %}aria-current="true"{% endif %}
+           title="{{ z.kod }} · {{ z.ad }}">
+          <b>{{ z.kod }}</b>
+          <span>{{ z.qisa_ad }}</span>
+          <span class="z-alt">{{ z.sahe_m2 }} m²{% if z.allergen %} <span class="allergen">{{ z.allergen }}</span>{% endif %}</span>
+        </a>
+      {% endfor %}
+
+      <svg class="plan-axin" viewBox="0 0 {{ plan_olcusu[0] }} {{ plan_olcusu[1] }}" aria-hidden="true">
+        <defs>
+          {% for nov in ['esas', 'tekrar', 'komekci'] %}
+          <marker id="uc-{{ nov }}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9"
+                  markerUnits="userSpaceOnUse" orient="auto">
+            <path class="uc-{{ nov }}" d="M0,0 L10,5 L0,10 z"></path>
+          </marker>
+          {% endfor %}
+        </defs>
+        {% for o in m.oxlar %}
+          <polyline class="{{ o.nov }}" points="{{ o.noqteler }}" marker-end="url(#uc-{{ o.nov }})"></polyline>
+        {% endfor %}
+      </svg>
+
+      {% for e in m.etiketler %}
+        <span class="plan-etiket {{ e.nov }}" style="{{ e.stil }}">{{ e.metn }}</span>
+      {% endfor %}
+      {% for p in m.noqteler %}
+        <a class="pd" href="{{ url_for('plan.plan', gorunus=gorunus, zona=p.zona) }}" style="{{ p.stil }}"
+           title="{{ p.kod }} · {{ p.ad }}" data-post="{{ p.kod }}">{{ p.kod }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="leqend">
+      {% if gorunus == 'gigiyena' %}
+        <span><i class="g-xam"></i>xam</span>
+        <span><i class="g-temiz"></i>təmiz</span>
+        <span><i class="g-umumi"></i>ümumi</span>
+        <span><i class="g-tullanti"></i>tullantı</span>
+      {% else %}
+        <span><i class="zn"></i>nasazlıq yoxdur</span>
+        <span><i class="zo"></i>açıq nasazlıq</span>
+        <span><i class="zr"></i>dayanma</span>
+        <span><i class="zs"></i>məlumat yoxdur</span>
+      {% endif %}
+      <span><span class="allergen">süd</span>allergen</span>
+      <span><i class="leqend-pd"></i>post</span>
+      <span><svg width="30" height="8" aria-hidden="true"><line x1="0" y1="4" x2="30" y2="4" class="lx esas"/></svg>material axını</span>
+      <span><svg width="30" height="8" aria-hidden="true"><line x1="0" y1="4" x2="30" y2="4" class="lx tekrar"/></svg>təkrar emal</span>
+      <span><svg width="30" height="8" aria-hidden="true"><line x1="0" y1="4" x2="30" y2="4" class="lx komekci"/></svg>köməkçi axın</span>
+    </div>
+  </div>
+
+  <section class="card zona-karti" id="zona-karti" aria-live="polite"{% if secilmis %} data-zona="{{ secilmis.kod }}"{% endif %}>
+    <span class="k">Zona kartı</span>
+    {% if secilmis %}
+      {% set s = secilmis %}
+      <h2><span data-sutun="kod">{{ s.kod }}</span> · <span data-sutun="ad">{{ s.ad }}</span></h2>
+      <div id="plan-live-card">
+        <div class="fv">
+          <span class="k">Vəziyyət</span>
+          <p>
+            <strong>
+              {{ {
+                'normal': 'Nasazlıq yoxdur',
+                'nasazliq': 'Açıq nasazlıq',
+                'dayanma': 'Dayanma'
+              }.get(s.veziyyet, 'Məlumat yoxdur') }}
+            </strong>
+          </p>
+        </div>
+
+        {% if m.canli %}
+          {% if s.faults %}
+            <div class="fv">
+              <span class="k">Açıq nasazlıqlar</span>
+              <ul class="zona-siyahi">
+                {% for fault in s.faults %}
+                  <li>
+                    <b>#{{ fault.id }} · {{ fault.qurgu_tag }}</b>
+                    {{ fault.tesvir }}
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% elif s.veziyyet != 'normal' %}
+            <p class="mut">
+              Nasazlığın təfərrüatları bu rol üçün göstərilmir.
+            </p>
+          {% endif %}
+
+          <div class="fv">
+            <span class="k">Növbədəki operator</span>
+            {% if s.operators %}
+              <ul class="zona-siyahi">
+                {% for operator in s.operators %}
+                  <li>{{ operator }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="mut">Açıq növbədə bu zona üzrə operator qeydə alınmayıb.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+      {% if s.uygunsuzluq %}<p class="bildiris bildiris--xeberdarliq">{{ s.uygunsuzluq }}</p>{% endif %}
+      <dl class="zona-sahe">
+        <div class="fv"><dt class="k">Sahə</dt><dd><span data-sutun="sahe_m2">{{ s.sahe_m2 }}</span> m²</dd></div>
+        <div class="fv"><dt class="k">Gigiyena sinfi</dt><dd><i class="gig-nisan {{ gigiyena(s.gigiyena_sinfi) }}"></i><span data-sutun="gigiyena_sinfi">{{ s.gigiyena_sinfi }}</span></dd></div>
+        <div class="fv"><dt class="k">Allergen</dt><dd>{% if s.allergen %}<span class="allergen" data-sutun="allergen">{{ s.allergen }}</span>{% else %}yoxdur{% endif %}</dd></div>
+        <div class="fv"><dt class="k">Post var</dt><dd data-sutun="post_var">{{ s.post_var }}</dd></div>
+      </dl>
+      <div class="fv"><span class="k">Funksiya</span><p data-sutun="funksiya">{{ s.funksiya }}</p></div>
+      <div class="fv"><span class="k">Daxil olur</span><p data-sutun="daxil_olan">{{ s.daxil_olan }}</p></div>
+      <div class="fv"><span class="k">Çıxır</span><p data-sutun="cixan">{{ s.cixan }}</p></div>
+      <div class="fv">
+        <span class="k">Postlar</span>
+        {% if s.postlar is none %}
+          <p class="mut">{{ s.post_qeydi }}</p>
+        {% elif s.postlar %}
+          <ul class="zona-siyahi">{% for p in s.postlar %}<li data-post="{{ p.kod }}"><b>{{ p.kod }}</b> {{ p.ad }}{% if p.novbede_nefer %} <span class="yan">· növbədə {{ p.novbede_nefer }} nəfər</span>{% endif %}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="mut">Bu zonaya post bağlanmayıb.</p>
+        {% endif %}
+      </div>
+      <div class="fv">
+        <span class="k">Qurğular</span>
+        {% if s.qurgular is none %}
+          <p class="mut">{{ s.qurgu_qeydi }}</p>
+        {% elif s.qurgular %}
+          <ul class="zona-siyahi">{% for q in s.qurgular %}<li data-qurgu="{{ q.tag }}"><b>{{ q.tag }}</b> {{ q.ad }}{% if q.kritiklik %} <span class="yan">· kritiklik {{ q.kritiklik }}</span>{% endif %}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="mut">Bu zonada qurğu yoxdur.</p>
+        {% endif %}
+      </div>
+      {% set struktur = kecidler['/struktur'] and 'struktur' in acarlar %}
+      {% set nasazliq = kecidler['/nasazliq'] and 'nasazliq' in acarlar %}
+      {% if struktur or nasazliq %}
+      <div class="setir zona-duymeler">
+        {% if struktur %}<a class="btn" href="/struktur?zona={{ s.kod }}">Struktura keç</a>{% endif %}
+        {% if nasazliq %}<a class="btn" href="/nasazliq?zona={{ s.kod }}">Zonanın nasazlıqları</a>{% endif %}
+      </div>
+      {% endif %}
+    {% else %}
+      <p class="mut">Zonaya klikləyin: kod, funksiya, gigiyena sinfi, allergen, postlar və qurğular burada görünəcək.</p>
+      <p>{{ m.zonalar|length }} zona, cəmi {{ m.cem }} m²</p>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const statusMode = {{ (gorunus == 'veziyyet') | tojson }};
+  const syncLabel = document.getElementById("plan-sync");
+  const refreshInterval = 10000;
+
+  async function refreshPlan() {
+    try {
+      if (document.hidden) return;
+
+      const response = await fetch(window.location.href, {
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+
+      if (!response.ok || response.redirected) {
+        throw new Error("Plan yenilənmədi");
+      }
+
+      const html = await response.text();
+      const page = new DOMParser().parseFromString(html, "text/html");
+      const nextSyncLabel = page.getElementById("plan-sync");
+
+      if (!page.querySelector(".plan-sahe") || !nextSyncLabel) {
+        throw new Error("Plan məlumatı tapılmadı");
+      }
+
+      if (statusMode) {
+        const nextZones = new Map();
+
+        for (const zone of page.querySelectorAll(".z[data-zona]")) {
+          nextZones.set(zone.dataset.zona, zone);
+        }
+
+        for (const zone of document.querySelectorAll(".z[data-zona]")) {
+          const updated = nextZones.get(zone.dataset.zona);
+          if (updated) zone.className = updated.className;
+        }
+      }
+
+      const card = document.getElementById("plan-live-card");
+      const nextCard = page.getElementById("plan-live-card");
+
+      if (card && nextCard && card.innerHTML !== nextCard.innerHTML) {
+        card.replaceChildren(...Array.from(nextCard.childNodes));
+      }
+
+      syncLabel.textContent = nextSyncLabel.textContent.trim();
+    } catch {
+      syncLabel.textContent = "Yenilənmə alınmadı. Son məlumat göstərilir.";
+    } finally {
+      window.setTimeout(refreshPlan, refreshInterval);
+    }
+  }
+
+  const selectedCard = document.querySelector("#zona-karti[data-zona]");
+  if (selectedCard && window.matchMedia("(max-width: 1199px)").matches) {
+    selectedCard.scrollIntoView({ block: "start" });
+  }
+
+  if (syncLabel && document.querySelector(".plan-sahe")) {
+    window.setTimeout(refreshPlan, refreshInterval);
+  }
+})();
+</script>
+{% endblock %}

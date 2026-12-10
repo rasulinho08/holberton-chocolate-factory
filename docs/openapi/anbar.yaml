@@ -1,0 +1,336 @@
+openapi: 3.0.3
+info:
+  title: Chocolate Factory · Anbar API (E5, E6, F5)
+  version: 1.0.0
+  description: |
+    Ehtiyat hissələrin qalığı, hərəkətləri və anbar hesabatı.
+    Qalıq ayrıca saxlanmır: stock_moves.miqdar cəmidir (stock_balances görünüşü).
+    Hərəkət silinmir və dəyişdirilmir; inventarizasiya fərqi ayrıca düzəliş kimi yazılır.
+    Autentifikasiya Flask-Login sessiyası ilədir. POST sorğularında X-CSRF-Token
+    (GET /api/stock/csrf) və ya JSON body-də csrf_token göndərin.
+
+    Səlahiyyət (C2, “anbar”): oxumaq — BAS_MUH, NOV_REIS, ELEKTRIK, AVTOMAT, MEXANIK, ANBARDAR;
+    məxaric — yalnız texnik, öz icradakı nasazlığı üçün; mədaxil və düzəliş — yalnız ANBARDAR.
+servers:
+  - url: /
+security:
+  - cookieAuth: []
+tags:
+  - name: Stock
+    description: Anbar (E5, E6, F5)
+paths:
+  /api/stock/csrf:
+    get:
+      tags: [Stock]
+      summary: CSRF token
+      responses:
+        '200': {description: Token, content: {application/json: {schema: {$ref: '#/components/schemas/Envelope'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/stock/parts:
+    get:
+      tags: [Stock]
+      summary: Hissələr və qalıqları (E5)
+      description: Sıra — minimumdan aşağı, minimumda, normal; sonra koda görə. summary bütün anbar üzrədir.
+      parameters:
+        - {name: q, in: query, schema: {type: string}, description: Kod və ya ad (Azərbaycan hərflərinə həssas deyil)}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: code, in: query, schema: {type: string}, description: Dəqiq kod}
+        - {name: state, in: query, schema: {type: string, enum: [below_min, at_min, normal]}}
+      responses:
+        '200':
+          description: Hissələr
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          parts: {type: array, items: {$ref: '#/components/schemas/Part'}}
+                          summary:
+                            type: object
+                            properties:
+                              total: {type: integer}
+                              below_min: {type: integer}
+                              at_min: {type: integer}
+                          categories: {type: array, items: {type: string}}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/stock/moves:
+    get:
+      tags: [Stock]
+      summary: Hərəkət tarixçəsi
+      description: Yenidən köhnəyə. since/until — Bakı vaxtı; tarix bütün günü, tarix+saat dəqiqəni bildirir.
+      parameters:
+        - {name: part_code, in: query, schema: {type: string}}
+        - {name: type, in: query, schema: {type: string, example: issue}, description: 'initial, receipt, issue, adjustment; vergüllə bir neçəsi'}
+        - {name: fault_id, in: query, schema: {type: integer}}
+        - {name: since, in: query, schema: {type: string, example: '2026-12-08T15:00'}}
+        - {name: until, in: query, schema: {type: string, example: '2026-12-09'}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+      responses:
+        '200':
+          description: Hərəkətlər
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          moves: {type: array, items: {$ref: '#/components/schemas/Move'}}
+                          total: {type: integer}
+                          limit: {type: integer}
+                          offset: {type: integer}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/stock/issue:
+    post:
+      tags: [Stock]
+      summary: Məxaric (E6)
+      description: |
+        Yalnız texnik (ELEKTRIK, AVTOMAT, MEXANIK), yalnız qəbul edib icraya başladığı nasazlıq üçün.
+        Hərəkət (−) nasazlığa bağlanır; anbardarın təsdiqi tələb olunmur. Miqdar qalıqdan çox ola bilməz.
+        Qalıq minimumdan aşağı düşsə, below_min=true: ANBARDAR və BAS_MUH xəbərdarlıq görür.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fault_id, part_code, quantity]
+              properties:
+                fault_id: {type: integer, example: 19}
+                part_code: {type: string, example: SP-RUL-0003}
+                quantity: {type: integer, minimum: 1, example: 1}
+                note: {type: string, maxLength: 300}
+      responses:
+        '201': {$ref: '#/components/responses/MoveCreated'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {description: 'FAULT_NOT_IN_PROGRESS və ya INSUFFICIENT_STOCK', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorEnvelope'}}}}
+  /api/stock/receipt:
+    post:
+      tags: [Stock]
+      summary: Mədaxil (E6)
+      description: Yalnız ANBARDAR. Qeyd məcburidir (sənəd və ya təchizatçı, ən azı 3 simvol).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [part_code, quantity, note]
+              properties:
+                part_code: {type: string, example: SP-RUL-0003}
+                quantity: {type: integer, minimum: 1, example: 4}
+                note: {type: string, minLength: 3, maxLength: 300, example: 'qaimə № 1245'}
+      responses:
+        '201': {$ref: '#/components/responses/MoveCreated'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /api/stock/adjustment:
+    post:
+      tags: [Stock]
+      summary: İnventarizasiya düzəlişi (E5)
+      description: |
+        Yalnız ANBARDAR. Server fərqi hesablayır: actual_quantity − qalıq. Fərq 0 olsa, NO_DIFFERENCE.
+        system_quantity göndərilibsə və qalıq bu arada dəyişibsə, STOCK_CHANGED (409). Səbəb məcburidir.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [part_code, actual_quantity, reason]
+              properties:
+                part_code: {type: string, example: SP-FLT-0001}
+                actual_quantity: {type: integer, minimum: 0, example: 4}
+                system_quantity: {type: integer, example: 5}
+                reason: {type: string, minLength: 5, maxLength: 300, example: 'sayımda 1 ədəd az çıxdı'}
+      responses:
+        '201': {$ref: '#/components/responses/MoveCreated'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /api/stock/orders:
+    get:
+      tags: [Stock]
+      summary: Sifariş siyahısı (F5)
+      description: Qalığı minimumdan aşağı olan hissələr; order_quantity = max − qalıq. Xəbərdarlıqla eyni siyahıdır.
+      responses:
+        '200':
+          description: Sifarişlər
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          orders:
+                            type: array
+                            items:
+                              allOf:
+                                - $ref: '#/components/schemas/Part'
+                                - type: object
+                                  properties:
+                                    order_quantity: {type: integer, example: 5}
+                          count: {type: integer}
+                          totals: {type: object, additionalProperties: {type: integer}, example: {ədəd: 7}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/stock/consumption:
+    get:
+      tags: [Stock]
+      summary: Sərfiyyat (F5)
+      description: Yalnız məxaric; hansı hissə, nə qədər, hansı qurğuya. Defolt — son 30 gün.
+      parameters:
+        - {name: since, in: query, schema: {type: string, format: date}}
+        - {name: until, in: query, schema: {type: string, format: date}}
+      responses:
+        '200':
+          description: Sərfiyyat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          since: {type: string, format: date}
+                          until: {type: string, format: date}
+                          rows:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                part: {$ref: '#/components/schemas/PartRef'}
+                                equipment: {type: object, nullable: true, properties: {tag: {type: string}, name: {type: string}}}
+                                quantity: {type: integer}
+                                issues: {type: integer}
+                                last_time: {type: string}
+                          by_part:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                part: {$ref: '#/components/schemas/PartRef'}
+                                quantity: {type: integer}
+                                issues: {type: integer}
+                          total_issues: {type: integer}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    cookieAuth: {type: apiKey, in: cookie, name: session}
+  schemas:
+    Envelope:
+      type: object
+      properties:
+        success: {type: boolean, example: true}
+        message: {type: string}
+        data: {type: object}
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: {type: boolean, example: false}
+        error:
+          type: object
+          properties:
+            code: {type: string, example: INSUFFICIENT_STOCK}
+            message: {type: string}
+            details: {nullable: true}
+    PartRef:
+      type: object
+      properties:
+        code: {type: string, example: SP-RUL-0003}
+        name: {type: string, example: Rulman 6205-2RS}
+        unit: {type: string, example: ədəd}
+    Part:
+      type: object
+      properties:
+        code: {type: string, example: SP-RUL-0003}
+        name: {type: string}
+        category: {type: string, example: Rulman}
+        attributes: {type: string, nullable: true}
+        unit: {type: string}
+        min: {type: integer, example: 2}
+        max: {type: integer, example: 6}
+        shelf: {type: string, nullable: true, example: A-03}
+        balance: {type: integer, example: 1}
+        state: {type: string, enum: [below_min, at_min, normal]}
+    Move:
+      type: object
+      properties:
+        id: {type: integer}
+        time: {type: string, example: '2026-12-09T11:10:00+04:00'}
+        type: {type: string, enum: [initial, receipt, issue, adjustment]}
+        quantity: {type: integer, example: -1}
+        note: {type: string, nullable: true}
+        part:
+          allOf:
+            - $ref: '#/components/schemas/PartRef'
+            - type: object
+              properties:
+                balance: {type: integer, description: indiki qalıq}
+                min: {type: integer}
+                state: {type: string}
+        fault:
+          type: object
+          nullable: true
+          properties:
+            id: {type: integer}
+            equipment_tag: {type: string}
+            equipment_name: {type: string}
+            component_tag: {type: string, nullable: true}
+            component_name: {type: string, nullable: true}
+        user:
+          type: object
+          nullable: true
+          properties:
+            id: {type: integer}
+            name: {type: string}
+            login: {type: string}
+  responses:
+    Error:
+      description: Xəta
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+    MoveCreated:
+      description: Hərəkət yazıldı
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Envelope'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      move: {$ref: '#/components/schemas/Move'}
+                      part: {$ref: '#/components/schemas/Part'}
+                      below_min: {type: boolean, description: yalnız məxaricdə}
+                      difference: {type: integer, description: yalnız düzəlişdə}

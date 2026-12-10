@@ -1,0 +1,53 @@
+post_kodu;sira;bend;cavab_tipi;vahid
+P01;1;Z15 gigiyena baryerindən keçilib, iş geyimi təmizdir, xam zona qaydası saxlanılır;he_yox;
+P01;2;Qəbul tərəzisi (Z01-TRZ-01) işləkdir və sıfır göstərir;he_yox;
+P01;3;Paxla konveyerləri (Z01-CNV-01, Z02-CNV-01) təmizdir, qoruyucuları yerindədir;he_yox;
+P01;4;Sıralama xətti və ələkdə (Z02-SIR-01, Z02-ELK-01) yad hissə qalmayıb;he_yox;
+P01;5;Qovurma aparatında (Z02-QOV-01) HMI-də avariya siqnalı yoxdur;he_yox;
+P01;6;Qovurma aparatının HMI-də göstərilən cari temperaturu;reqem;°C
+P01;7;Z01 paxla ehtiyatı;reqem;kq
+P01;8;Z17 qabıq konteyneri boşaldılıb və ya dolu deyil;he_yox;
+P02;1;Z15 gigiyena baryerindən keçilib, iş geyimi təmizdir;he_yox;
+P02;2;Çatladıcı və nibs konveyeri (Z03-CAT-01, Z03-CNV-01) təmizdir, qoruyucuları yerindədir;he_yox;
+P02;3;Winnower (Z03-WIN-01) işləkdir, HMI-də avariya siqnalı yoxdur;he_yox;
+P02;4;Vibrasiyalı ələk (Z03-VEL-01) zədəsizdir, torlar yerindədir;he_yox;
+P02;5;Qabıq konveyeri (Z17-CNV-01) işləkdir və qabıq Z17 qapalı konteynerinə düşür;he_yox;
+P02;6;Nibsdə qabıq qalığı və yad hissə yoxdur (nümunə baxışı);he_yox;
+P02;7;Z02-dən alınan qovrulmuş paxlanın partiya nömrəsi qeydlə uyğundur;he_yox;
+P03;1;Z15 gigiyena baryerindən keçilib, iş geyimi təmizdir;he_yox;
+P03;2;Z20 süd tozu anbarı qapalıdır, allergen nişanı yerindədir və Z10-dan ayrıdır;he_yox;
+P03;3;Allergen keçidi olubsa, Z04 təmizləməsini laborant təsdiq edib;he_yox;
+P03;4;Üyüdücü və rafinatorda (Z04-UYU-01, Z04-RAF-01) avariya siqnalı yoxdur, təmizdir;he_yox;
+P03;5;Dozalama tərəzisi (Z04-TRZ-01) boş halda sıfır göstərir;he_yox;
+P03;6;Z10 komponentlərinin (şəkər, kakao yağı, emulqator) partiya etiketləri qeydlə uyğundur;he_yox;
+P03;7;Cari reseptdə süd tozu varsa, Z04 üzərində “süd” allergen nişanı asılıb;he_yox;
+P03;8;Z10 kakao yağı qalığı;reqem;kq
+P04;1;Z15 gigiyena baryerindən keçilib, iş geyimi təmizdir;he_yox;
+P04;2;Konşda (Z05-KON-01) avariya siqnalı yoxdur, təmizdir;he_yox;
+P04;3;Kütlə çəninin qarışdırıcısı (Z05-CEN-01) işləyir;he_yox;
+P04;4;Kütlə çəninin HMI-də göstərilən temperaturu;reqem;°C
+P04;5;Kütlə nasosu və qızdırılan boru kəməri (Z05-NAS-01, Z05-BRK-01) sızmasızdır;he_yox;
+P04;6;Z05 tərəzisi (Z05-TRZ-01) boş halda sıfır göstərir;he_yox;
+P04;7;Allergen keçidi olubsa, Z05 təmizləməsini laborant təsdiq edib;he_yox;
+P04;8;Konşdakı partiyanın süd statusu partiya etiketi ilə uyğundur;he_yox;
+P05;1;Z15 gigiyena baryerindən keçilib, iş geyimi təmizdir;he_yox;
+P05;2;Temperləyici və nasos (Z06-TMP-01, Z06-NAS-01) işləkdir, avariya siqnalı yoxdur;he_yox;
+P05;3;Temperləyicinin HMI-də göstərilən çıxış temperaturu;reqem;°C
+P05;4;Qızdırılan boru kəmərləri (Z06-BRK-01) sızmasızdır;he_yox;
+P05;5;Qəlib dəsti, doldurma maşını və qəlib konveyeri (Z07-QEL-01, Z07-CNV-01) təmiz və işləkdir;he_yox;
+P05;6;Soyuducu tunel (Z07-TUN-01) işləyir;he_yox;
+P05;7;Soyuducu tunelin HMI-də göstərilən temperaturu;reqem;°C
+P05;8;"Qüsurlu plitə ayrıca qabdadır və etiketlidir; QA icazəsiz geri qaytarılmır";he_yox;
+P06;1;Z15 gigiyena baryerindən keçilib, iş geyimi təmizdir;he_yox;
+P06;2;Bükmə və qutulama maşınları (Z08-BUK-01, Z08-QUT-01) işləkdir, avariya siqnalı yoxdur;he_yox;
+P06;3;Qablaşdırma konveyeri (Z08-CNV-01) təmizdir, qoruyucuları yerindədir;he_yox;
+P06;4;Kod çapı oxunaqlıdır, partiya kodu cari partiyaya uyğundur;he_yox;
+P06;5;Südlə və ağ şokolad üçün etiketdə “süd” allergen işarəsi var;he_yox;
+P06;6;Z11 qablaşdırma materialı (rulon, karton, etiket) kifayətdir və quru saxlanılır;he_yox;
+P06;7;Z09 partiyaları FEFO/FIFO sırası ilə düzülüb;he_yox;
+P06;8;Z09 hazır məhsul qalığı;reqem;kq
+P07;1;Z12 səliqəlidir, rəflərdə nişanlar yerindədir;he_yox;
+P07;2;Axşam və gecə texnikin götürdüyü hissələr nasazlıq kartından məxaric edilib;he_yox;
+P07;3;Minimumdan aşağı düşmüş ehtiyat hissə var;he_yox;
+P07;4;Gələn mədaxil varsa, platformada qeyd olunub;he_yox;
+P07;5;Z12 qapalıdır və açar məsul şəxsdədir;he_yox;
