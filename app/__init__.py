@@ -29,14 +29,30 @@ def create_app(test_config: dict | None = None) -> Flask:
     # Heç bir sabit, məlum production açarı istifadə olunmur.
     secret = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
+    default_db = (
+        "/tmp/zavod.db"
+        if os.environ.get("VERCEL")
+        else str(models.DB_YOLU)
+    )
     app.config.from_mapping(
         SECRET_KEY=secret,
-        DB_PATH=os.environ.get("ZAVOD_DB") or str(models.DB_YOLU),
+        DB_PATH=os.environ.get("ZAVOD_DB") or default_db,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
     )
     if test_config:
         app.config.update(test_config)
+
+    # Vercel serverless mühitində /tmp/zavod.db yoxdursa avtomatik seed et
+    if (
+        not test_config
+        and os.environ.get("VERCEL")
+        and app.config["DB_PATH"] != ":memory:"
+        and not os.path.exists(app.config["DB_PATH"])
+    ):
+        from seed import seed_database
+
+        seed_database(app.config["DB_PATH"])
 
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Bu səhifəni görmək üçün daxil olun."
