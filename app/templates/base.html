@@ -1,111 +1,298 @@
 <!doctype html>
-{#- C7 · Bütün səhifələrin ümumi şablonu (T5).
-    Səhifə belə başlayır:
-      {% extends "base.html" %}
-      {% block title %}Nasazlıqlar · {{ super() }}{% endblock %}
-      {% block content %} ... {% endblock %}
-    Dəyişənləri sablon.py verir (menyu, rol_adi, aktiv_novbe, xeberdarliq_sayi, planset). -#}
+{#- C7 · Bütün səhifələrin ümumi şablonu — Lumora Minimalist Analytics Shell. -#}
 <html lang="az">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Şokolad zavodu{% endblock %}</title>
+  {% if csrf_token is defined %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
+  <title>{% block title %}Şokolad zavodu{% endblock %} · KakaoOS</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <meta name="theme-color" content="#3d1b0c">
+  <script>try{var t=localStorage.getItem('ks-tema');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/brand.css') }}">
 </head>
 <body class="{% if planset %}planset {% endif %}{% block body_class %}{% endblock %}">
   <a class="kecid" href="#mezmun">Əsas məzmuna keç</a>
 
-  {% block header %}
-  {% if current_user and current_user.is_authenticated %}
-  <header class="hd">
-    <a class="hd-ad" href="{{ menyu[0].bendler[0].url if menyu and menyu[0].bendler else '/' }}" aria-label="Şokolad zavodu: ana səhifə">
-      <span class="logo" aria-hidden="true">ŞZ</span>
-      <span class="hd-ad-metn">Şokolad zavodu</span>
-    </a>
+  {% macro nav_icon(acar) -%}
+    {% if acar == 'idare' or acar == 'ana' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+    {% elif acar == 'novbe' or acar == 'shift_monitor' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    {% elif acar == 'nasazliq' or acar == 'fault_analytics' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    {% elif acar == 'anbar' or acar == 'stock_analytics' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    {% elif acar == 'plan' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+    {% elif acar == 'struktur' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>
+    {% elif acar == 'directory' or acar == 'istifadeciler' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/></svg>
+    {% elif acar == 'checklist_monitor' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    {% elif acar == 'production_stats' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 18v-1"/><path d="M12 18v-6"/><path d="M16 18v-3"/></svg>
+    {% elif acar == 'alert_center' %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+    {% else %}
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+    {% endif %}
+  {%- endmacro %}
 
-    <nav class="hd-menyu" aria-label="Əsas menyu">
-      {% for qrup in menyu %}
-        {% if qrup.grup and (qrup.bendler|length > 1) %}
-        <button class="hd-menyu-dropdown" data-qrup="{{ qrup.grup }}" type="button" aria-haspopup="true" aria-expanded="false">
-          <span>{{ qrup.grup }}</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </button>
-        <div class="hd-menyu-dropdown-content" id="dropdown-{{ qrup.grup|replace(' ', '-')|lower }}">
-          {% for b in qrup.bendler %}
-            {% set secilib = request.path == b.url or (b.prefiks != '/' and request.path.startswith(b.prefiks)) %}
-            <a href="{{ b.url }}"{% if secilib %} class="on" aria-current="page"{% endif %}>{{ b.ad }}</a>
-          {% endfor %}
-        </div>
-        {% else %}
-        {% for b in qrup.bendler %}
-          {% set secilib = request.path == b.url or (b.prefiks != '/' and request.path.startswith(b.prefiks)) %}
-          <a href="{{ b.url }}"{% if secilib %} class="on" aria-current="page"{% endif %}>{{ b.ad }}</a>
-        {% endfor %}
-        {% endif %}
-      {% endfor %}
-    </nav>
+  {% set _has_shell = (current_user and current_user.is_authenticated) %}
+  {% set _shell_block %}{% block header %}{% if _has_shell %}SHOW{% endif %}{% endblock %}{% endset %}
 
-    <div class="hd-menyu-mobile" aria-hidden="true">
-      <nav class="hd-menyu" aria-label="Mobil menyu">
-        {% for qrup in menyu %}
-          {% if qrup.grup and (qrup.bendler|length > 1) %}
-          <button class="hd-menyu-dropdown" data-qrup="{{ qrup.grup }}" type="button" aria-haspopup="true" aria-expanded="false">
-            <span>{{ qrup.grup }}</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div class="hd-menyu-dropdown-content">
-            {% for b in qrup.bendler %}
-              {% set secilib = request.path == b.url or (b.prefiks != '/' and request.path.startswith(b.prefiks)) %}
-              <a href="{{ b.url }}"{% if secilib %} class="on" aria-current="page"{% endif %}>{{ b.ad }}</a>
-            {% endfor %}
-          </div>
-          {% else %}
-          {% for b in qrup.bendler %}
-            {% set secilib = request.path == b.url or (b.prefiks != '/' and request.path.startswith(b.prefiks)) %}
-            <a href="{{ b.url }}"{% if secilib %} class="on" aria-current="page"{% endif %}>{{ b.ad }}</a>
-          {% endfor %}
-          {% endif %}
-        {% endfor %}
-      </nav>
-    </div>
-
-    <div class="hd-sag">
-      {% if aktiv_novbe %}
-        <span class="hd-novbe" title="Açıq növbə">Briqada {{ aktiv_novbe.briqada }} · {{ aktiv_novbe.saat }} · {{ aktiv_novbe.status }}</span>
-      {% else %}
-        <span class="hd-novbe hd-novbe--yox">Açıq növbə yoxdur</span>
+  {% if _shell_block.strip() %}
+  {% set say = xeberdarliq_sayi|default(0) %}
+  {% set _home_url = menyu[0].bendler[0].url if menyu and menyu[0].bendler else '/' %}
+  {# Cari səhifənin adını breadcrumb üçün tap #}
+  {% set ns = namespace(cur_title='İcmal') %}
+  {% for qrup in menyu %}
+    {% for b in qrup.bendler %}
+      {% if request.path == b.url or (b.prefiks != '/' and request.path.startswith(b.prefiks)) %}
+        {% set ns.cur_title = b.ad %}
       {% endif %}
+    {% endfor %}
+  {% endfor %}
 
-      {% set say = xeberdarliq_sayi|default(0) %}
-      <a class="hd-zeng" href="{{ xeberdarliq_url|default('/') }}" aria-label="Xəbərdarlıqlar: {{ say }}">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-        {% if say %}<span class="hd-say">{{ say }}</span>{% endif %}
-      </a>
+  <div class="app-shell">
+    <!-- Sol Sidebar (Lumora üslubunda) -->
+    <aside id="app-side" class="app-side" aria-label="Yan menyu">
+      <div class="side-top">
+        <a class="side-brand" href="{{ _home_url }}">
+          <span class="side-logo" aria-hidden="true"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt=""></span>
+          <span class="side-brand-text">
+            <span class="side-brand-name">Kakao<b>OS</b></span>
+            <span class="side-brand-sub">Şokolad zavodu · {{ rol_adi|default(current_user.vezife_kodu) }}</span>
+          </span>
+        </a>
+        <button type="button" id="app-side-close" class="icon-btn side-close-btn" aria-label="Menyunu bağla">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
 
-      <span class="hd-istifadeci">
-        <span class="ad">{{ current_user.ad }}</span>
-        <span class="rol">{{ rol_adi|default(current_user.vezife_kodu) }}</span>
-      </span>
-      <form class="hd-cixis-form" method="post" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="hd-cixis" type="submit">Çıxış</button>
-      </form>
+      <nav aria-label="Əsas menyu" class="hd-menyu side-nav">
+        {% for qrup in menyu %}
+          <div class="side-group">
+            {% if qrup.grup and qrup.grup != 'Sistem administration' %}
+              <p class="side-group-title">{{ qrup.grup }}</p>
+            {% endif %}
+            <ul class="side-list">
+              {% for b in qrup.bendler %}
+                {% set secilib = request.path == b.url or (b.prefiks != '/' and request.path.startswith(b.prefiks)) %}
+                <li>
+                  <a href="{{ b.url }}" class="side-link{% if secilib %} on{% endif %}"{% if secilib %} aria-current="page"{% endif %}>
+                    {{ nav_icon(b.acar) }}
+                    <span class="side-link-text">{{ b.ad }}</span>
+                    {% if b.acar == 'alert_center' and say %}
+                      <span class="side-count">{{ say }}</span>
+                    {% endif %}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+
+        <!-- Canlı Zavod Statusu (Lumora Sites bloku üslubunda) -->
+        <div class="side-group side-status-group">
+          <p class="side-group-title">Canlı vəziyyət</p>
+          <ul class="side-list">
+            <li>
+              <a href="{{ '/novbe/qebul' if current_user.vezife_kodu in ['OPER','NOV_REIS','BAS_MUH'] else '/plan' }}" class="side-link side-link--meta">
+                <span class="status-dot-wrap"><span class="status-dot {% if aktiv_novbe %}status-dot--ok{% else %}status-dot--muted{% endif %}"></span></span>
+                <span class="side-link-text">{% if aktiv_novbe %}Briqada {{ aktiv_novbe.briqada }}{% else %}Növbə bağlıdır{% endif %}</span>
+                <span class="side-count">{% if aktiv_novbe %}{{ aktiv_novbe.status }}{% else %}–{% endif %}</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ xeberdarliq_url|default('/') }}" class="side-link side-link--meta">
+                <span class="status-dot-wrap"><span class="status-dot {% if say %}status-dot--warn{% else %}status-dot--ok{% endif %}"></span></span>
+                <span class="side-link-text">Xəbərdarlıqlar</span>
+                <span class="side-count">{{ say }}</span>
+              </a>
+            </li>
+            <li>
+              <a href="/hesabat/avto" class="side-link side-link--meta{% if request.path == '/hesabat/avto' %} on{% endif %}">
+                <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span class="side-link-text">Avto Hesabat (PDF)</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- İstifadəçi hesabı (Aşağı hissə) -->
+      <div class="side-footer">
+        <div class="account-wrap" id="app-account">
+          <button type="button" id="app-account-btn" class="account-btn" aria-expanded="false" aria-controls="app-account-menu">
+            <span class="account-avatar" aria-hidden="true">{{ current_user.ad[:1]|upper }}</span>
+            <span class="account-info">
+              <span class="account-name">{{ current_user.ad }}</span>
+              <span class="account-role">{{ rol_adi|default(current_user.vezife_kodu) }}</span>
+            </span>
+            <svg class="account-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </button>
+
+          <div id="app-account-menu" class="account-menu" hidden>
+            <div class="account-menu-head">
+              <div class="account-menu-name">{{ current_user.ad }}</div>
+              <div class="account-menu-sub">{{ current_user.login }} · Briqada {{ current_user.briqada }}</div>
+            </div>
+            <div class="account-divider"></div>
+            <a href="/" class="account-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Ana səhifə</span>
+            </a>
+            <a href="/plan" class="account-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+              <span>Zavod planı</span>
+            </a>
+            {% if demo_mode and demo_accounts %}
+            <div class="account-divider"></div>
+            <div class="account-demo-lbl">Tez rol keçidi (Pitch Demo)</div>
+            <div class="account-demo-grid">
+              {% for acc in demo_accounts %}
+              <form method="post" action="/demo/switch-role" class="hd-cixis-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="login" value="{{ acc.login }}">
+                <button type="submit" class="demo-role-btn{% if current_user.login == acc.login %} on{% endif %}">{{ acc.label }}</button>
+              </form>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <div class="account-divider"></div>
+            <form class="hd-cixis-form" method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="account-item account-item--danger" type="submit">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+                <span>Çıxış</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobil arxa fon -->
+    <div id="app-side-scrim" class="app-scrim" hidden></div>
+
+    <!-- Sağ əsas sütun -->
+    <div class="app-main-col">
+      <header class="app-topbar">
+        <button type="button" id="app-side-open" class="icon-btn topbar-menu-btn" aria-label="Menyu" aria-expanded="false" aria-controls="app-side">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+        </button>
+
+        <nav aria-label="Breadcrumb" class="topbar-crumb">
+          <ol>
+            <li class="crumb-root">
+              <a href="{{ _home_url }}">zavod.az</a>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </li>
+            <li><span aria-current="page" class="crumb-cur">{{ ns.cur_title }}</span></li>
+          </ol>
+        </nav>
+
+        <div class="topbar-right">
+          {% if aktiv_novbe %}
+            <span class="topbar-pill" title="Aktiv növbə">
+              <span class="ping-dot" aria-hidden="true"></span>
+              <span>Briqada {{ aktiv_novbe.briqada }} · {{ aktiv_novbe.saat }}</span>
+            </span>
+          {% else %}
+            <span class="topbar-pill topbar-pill--muted">Açıq növbə yoxdur</span>
+          {% endif %}
+
+          <a href="/tv" class="topbar-tool topbar-tool--live" title="Canlı rəqəmsal əkiz — sex ekranı üçün">
+            <span class="ping-dot" aria-hidden="true"></span><span>Canlı TV</span>
+          </a>
+          <button type="button" class="topbar-search" id="cmdk-open" title="Hər yerdə axtar və əmr ver (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+            <span>Axtar…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="İşıqlı / qaranlıq rejim">
+            <svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41M17.66 6.34l1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>
+            <svg class="ico-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+
+          <a class="icon-btn topbar-bell" href="{{ xeberdarliq_url|default('/') }}" aria-label="Xəbərdarlıqlar: {{ say }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+            {% if say %}<span class="bell-dot" aria-hidden="true"></span>{% endif %}
+          </a>
+        </div>
+      </header>
+
+      <main id="mezmun" class="mezmun">
+        {% block bildirisler %}{% include "_bildirisler.html" %}{% endblock %}
+        {% block content %}{% endblock %}
+      </main>
     </div>
+  </div>
 
-    <button class="hd-menu-toggle" aria-label="Menyu" aria-expanded="false">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    </button>
-  </header>
-  {% endif %}
-  {% endblock %}
+  <!-- ⌘K komanda paneli -->
+  <div id="cmdk" class="cmdk-scrim" hidden>
+    <div class="cmdk" role="dialog" aria-modal="true" aria-label="Komanda paneli">
+      <div class="cmdk-inp-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <input id="cmdk-inp" class="cmdk-inp" placeholder="Səhifə, qurğu (Z02-QOV-01), nasazlıq #17 və ya AI-ya sual…" autocomplete="off">
+      </div>
+      <div id="cmdk-list" class="cmdk-list" role="listbox"></div>
+      <div class="cmdk-foot"><span><kbd>↑↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> bağla</span><span style="margin-left:auto">KakaoOS</span></div>
+    </div>
+  </div>
+  <script id="cmdk-menyu" type="application/json">{{ menyu|tojson }}</script>
 
-  <main id="mezmun" class="mezmun">
-    {% block bildirisler %}{% include "_bildirisler.html" %}{% endblock %}
-    {% block content %}{% endblock %}
+  <!-- Aşağı Sağ Küncdə Canlı AI Zavod Köməkçisi -->
+  <button type="button" id="ai-chat-fab" class="ai-chat-fab" aria-expanded="false" aria-controls="ai-chat-panel" aria-label="AI Zavod Köməkçisini aç">
+    <span class="ai-fab-ico" aria-hidden="true">✦</span>
+    <span>AI Köməkçi</span>
+  </button>
+
+  <section id="ai-chat-panel" class="ai-chat-panel" hidden aria-label="AI Zavod Köməkçisi">
+    <header class="ai-chat-head">
+      <div class="ai-chat-head-l">
+        <span class="ai-chat-avatar" aria-hidden="true">✦</span>
+        <div>
+          <div class="ai-chat-title">Zavod AI Köməkçisi</div>
+          <div class="ai-chat-sub"><span class="ping-dot" aria-hidden="true"></span> Canlı SQLite bazasına bağlı</div>
+        </div>
+      </div>
+      <button type="button" id="ai-chat-close" class="icon-btn" aria-label="Bağla">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </header>
+    <div id="ai-chat-messages" class="ai-chat-messages" aria-live="polite"></div>
+    <div id="ai-chat-chips" class="ai-chat-chips"></div>
+    <form id="ai-chat-form" class="ai-chat-form" autocomplete="off">
+      <button type="button" id="ai-chat-mic" class="ai-mic-btn" aria-label="Səslə soruş" title="Səslə soruş (Azərbaycan dili)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+      </button>
+      <input id="ai-chat-input" type="text" placeholder="Sual yaz və ya 🎙 ilə danış…" aria-label="AI köməkçiyə sual">
+      <button type="submit" aria-label="Göndər">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+  </section>
+  {% else %}
+  <main id="mezmun" class="mezmun mezmun--bare">
+    {% block bare_bildirisler %}{% endblock %}
+    {{ self.content() }}
   </main>
+  {% endif %}
 
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% if _shell_block.strip() %}
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/kakao.js') }}" defer></script>
+  {% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

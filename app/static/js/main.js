@@ -1,110 +1,89 @@
-// C7 · Ümumi skript (T5).
-// Planşetdə düymə tez-tez iki dəfə basılır: forma bir dəfədən artıq göndərilməsin.
-// Göndərilən formanın düymələri boz görünür (aria-disabled), səhifə yenilənəndə hər şey əvvəlki kimidir.
-document.addEventListener('submit', function (e) {
+// C7 · Ümumi skript — Lumora Sidebar Drawer, Account Menu, "/" shortcut & double-submit guard.
+
+document.addEventListener("submit", function (e) {
   var forma = e.target;
   if (forma.dataset.gonderilib) {
     e.preventDefault();
     return;
   }
-  forma.dataset.gonderilib = '1';
+  forma.dataset.gonderilib = "1";
   forma.querySelectorAll('button[type="submit"], button:not([type])').forEach(function (duyme) {
-    duyme.setAttribute('aria-disabled', 'true');
+    duyme.setAttribute("aria-disabled", "true");
   });
 });
 
-// Navbar dropdown menyular
 (function () {
   "use strict";
 
-  var dropdowns = document.querySelectorAll('.hd-menyu-dropdown');
-  var dropdownContents = document.querySelectorAll('.hd-menyu-dropdown-content');
-  var menuToggle = document.querySelector('.hd-menu-toggle');
-  var menuMobile = document.querySelector('.hd-menyu-mobile');
+  var side = document.getElementById("app-side");
+  var scrim = document.getElementById("app-side-scrim");
+  var openBtn = document.getElementById("app-side-open");
+  var closeBtn = document.getElementById("app-side-close");
 
-  // Bir düyməyə aid alt-menyu blocunu tapır (öncə sonra_ELEMENT, sonra id atributu)
-  function dropdownContentFor(btn) {
-    var content = btn.nextElementSibling;
-    if (content && content.classList.contains('hd-menyu-dropdown-content')) {
-      return content;
-    }
-    var qrup = btn.getAttribute('data-qrup');
-    if (qrup) {
-      return document.getElementById('dropdown-' + String(qrup).replace(/\s+/g, '-').toLowerCase());
-    }
-    return null;
+  function setDrawer(open) {
+    if (!side) return;
+    side.classList.toggle("open", open);
+    if (scrim) scrim.hidden = !open;
+    if (openBtn) openBtn.setAttribute("aria-expanded", String(open));
   }
 
-  // Bütün açıq alt menyuları bağla
-  function closeAllDropdowns() {
-    dropdowns.forEach(function (b) {
-      b.classList.remove('open');
-      b.setAttribute('aria-expanded', 'false');
+  if (openBtn) {
+    openBtn.addEventListener("click", function () {
+      setDrawer(true);
     });
-    dropdownContents.forEach(function (c) {
-      c.classList.remove('open');
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function () {
+      setDrawer(false);
+    });
+  }
+  if (scrim) {
+    scrim.addEventListener("click", function () {
+      setDrawer(false);
     });
   }
 
-  // Kliklə aç / bağla: ilk klik açır, ikinci klik bağlar,
-  // digər menyuya klik əvvəlkini bağlar və yenisini açır.
-  function toggleDropdown(btn) {
-    var wasOpen = btn.classList.contains('open');
-    closeAllDropdowns();
-    if (!wasOpen) {
-      btn.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      var content = dropdownContentFor(btn);
-      if (content) {
-        content.classList.add('open');
+  // Hesab açılan menyusu (sidebar footer)
+  var accBtn = document.getElementById("app-account-btn");
+  var accMenu = document.getElementById("app-account-menu");
+
+  function setAccountMenu(open) {
+    if (!accBtn || !accMenu) return;
+    accMenu.hidden = !open;
+    accBtn.setAttribute("aria-expanded", String(open));
+  }
+
+  if (accBtn && accMenu) {
+    accBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setAccountMenu(accMenu.hidden);
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("#app-account")) {
+        setAccountMenu(false);
+      }
+    });
+  }
+
+  // Klaviatur qısayolları: Escape bağlayır, "/" struktur axtarışına keçir
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      setDrawer(false);
+      setAccountMenu(false);
+    }
+    if (
+      e.key === "/" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")
+    ) {
+      var searchLink = document.querySelector(".topbar-search");
+      if (searchLink) {
+        e.preventDefault();
+        window.location.href = searchLink.getAttribute("href");
       }
     }
-  }
-
-  // Dəstəkli düymələrə klik
-  dropdowns.forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      toggleDropdown(btn);
-    });
   });
-
-  // Kənara klikləyəndə bağla (düymə/menyu intérieure klikdə bağlamayır)
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.hd-menyu') && !e.target.closest('.hd-menu-toggle')) {
-      closeAllDropdowns();
-    }
-  });
-
-  // Escape düyməsi ilə bağla
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      closeAllDropdowns();
-      if (menuToggle && menuMobile) {
-        menuToggle.classList.remove('open');
-        menuMobile.classList.remove('open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-      }
-    }
-  });
-
-  // Mobil menyu (hamburger) toggle
-  if (menuToggle && menuMobile) {
-    menuToggle.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = menuToggle.classList.toggle('open');
-      menuMobile.classList.toggle('open');
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-      closeAllDropdowns();
-    });
-
-    // Mobil menyu içindeki linklərə klikləyəndə menyni bağla
-    menuMobile.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        menuToggle.classList.remove('open');
-        menuMobile.classList.remove('open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-      });
-    });
-  }
 })();

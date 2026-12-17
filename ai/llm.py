@@ -23,6 +23,8 @@ ANTHROPIC_VERSIYA = "2026-10-21"   # bu versiyada temperature/top_p/top_k gönd�
 ANTHROPIC_MODEL = "claude-haiku-5-5"
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_MODEL = "gemini-3.8-flash"  # LLM_MODEL ilə dəyişmək olar (məs. gemini-3.5-flash-lite)
 VAXT_LIMITI = 60  # saniyə
 
 
@@ -39,11 +41,14 @@ def konfiqurasiya() -> dict | None:
     anthropic = (os.environ.get("ANTHROPIC_API_KEY") or "").strip()
     openai = (os.environ.get("OPENAI_API_KEY") or "").strip()
     groq = (os.environ.get("GROQ_API_KEY") or "").strip()
+    gemini = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
     model = (os.environ.get("LLM_MODEL") or "").strip()
-    if secim not in ("", "anthropic", "openai", "groq", "local"):
+    if secim not in ("", "gemini", "anthropic", "openai", "groq", "local"):
         return None
     if secim == "local":
         return {"provider": "local", "model": "local-rule-based"}
+    if gemini and secim in ("", "gemini"):
+        return {"provider": "gemini", "model": model or GEMINI_MODEL}
     if anthropic and secim in ("", "anthropic"):
         return {"provider": "anthropic", "model": model or ANTHROPIC_MODEL}
     if openai and secim in ("", "openai") and model:
@@ -83,31 +88,61 @@ def _post(url: str, basliqlar: dict, govde: dict) -> dict:
         raise LLMXetasi("AI xidmətinin cavabı oxunmadı.") from exc
 
 
-def cavab_al(sistem: str, mesaj: str, *, max_tokens: int = 4096) -> str:
-    """Modelə bir sorğu göndərir, cavabın mətnini qaytarır."""
+def _gemini_acari() -> str:
+    return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+
+
+def _gemini(model: str, sistem: str, hisseler: list, max_tokens: int, json_rejimi: bool) -> str:
+    gen = {"maxOutputTokens": max_tokens}
+    if json_rejimi:
+        gen["responseMimeType"] = "application/json"
+    cavab = _post(GEMINI_URL.format(model=model), {"x-goog-api-key": _gemini_acari()},
+                  {"system_instruction": {"parts": [{"text": sistem}]},
+                   "contents": [{"role": "user", "parts": hisseler}],
+                   "generationConfig": gen})
+    try:
+        parts = cavab["candidates"][0]["content"]["parts"]
+    except (KeyError, IndexError, TypeError):
+        return ""
+    return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+
+
+def cavab_al(sistem: str, mesaj: str, *, max_tokens: int = 4096, sekil: tuple[str, str] | None = None,
+             json_rejimi: bool = False) -> str:
+    """Modelə bir sorğu göndərir, cavabın mətnini qaytarır.
+
+    sekil=(mime, base64) — yalnız Gemini/Anthropic/OpenAI multimodal modellərində.
+    """
     konf = konfiqurasiya()
-    if konf is None:
+    if konf is None or konf["provider"] == "local":
         raise LLMXetasi("AI açarı təyin edilməyib.")
-    if konf["provider"] == "anthropic":
+    prov = konf["provider"]
+    metn = ""
+    if prov == "gemini":
+        hisseler: list = [{"text": mesaj}]
+        if sekil:
+            hisseler.insert(0, {"inline_data": {"mime_type": sekil[0], "data": sekil[1]}})
+        metn = _gemini(konf["model"], sistem, hisseler, max_tokens, json_rejimi)
+    elif prov == "anthropic":
+        content: list = [{"type": "text", "text": mesaj}]
+        if sekil:
+            content.insert(0, {"type": "image", "source": {"type": "base64", "media_type": sekil[0], "data": sekil[1]}})
         cavab = _post(ANTHROPIC_URL,
                       {"x-api-key": os.environ["ANTHROPIC_API_KEY"].strip(), "anthropic-version": ANTHROPIC_VERSIYA},
                       {"model": konf["model"], "max_tokens": max_tokens, "system": sistem,
-                       "messages": [{"role": "user", "content": mesaj}]})
+                       "messages": [{"role": "user", "content": content}]})
         # Cavabda düşünmə (thinking) blokları da ola bilər: yalnız mətn blokları götürülür
         metn = "".join(b.get("text", "") for b in cavab.get("content") or [] if b.get("type") == "text")
-    if konf["provider"] == "groq":
-        cavab = _post(GROQ_URL,
-                      {"authorization": "Bearer " + os.environ["GROQ_API_KEY"].strip()},
-                      {"model": konf["model"], "max_completion_tokens": max_tokens,
-                       "messages": [{"role": "system", "content": sistem}, {"role": "user", "content": mesaj}]})
-        try:
-            metn = cavab["choices"][0]["message"]["content"] or ""
-        except (KeyError, IndexError, TypeError):
-            metn = ""
     else:
-        cavab = _post(OPENAI_URL, {"authorization": "Bearer " + os.environ["OPENAI_API_KEY"].strip()},
+        url, acar = (GROQ_URL, os.environ.get("GROQ_API_KEY", "")) if prov == "groq" else \
+                    (OPENAI_URL, os.environ.get("OPENAI_API_KEY", ""))
+        user_content: object = mesaj
+        if sekil:
+            user_content = [{"type": "image_url", "image_url": {"url": f"data:{sekil[0]};base64,{sekil[1]}"}},
+                            {"type": "text", "text": mesaj}]
+        cavab = _post(url, {"authorization": "Bearer " + acar.strip()},
                       {"model": konf["model"], "max_completion_tokens": max_tokens,
-                       "messages": [{"role": "system", "content": sistem}, {"role": "user", "content": mesaj}]})
+                       "messages": [{"role": "system", "content": sistem}, {"role": "user", "content": user_content}]})
         try:
             metn = cavab["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError):

@@ -8,8 +8,12 @@
 <div class="nz-basliq">
   <h1 id="nasazliq-basliq">{{ basliq }}</h1>
   <div class="nz-meta" id="nasazliq-meta"></div>
-  {% if ekran == "siyahi" and melumat.yaza_biler %}
-  <a class="btn p" href="{{ url_for('nasazliq.yeni') }}">+ Yeni nasazlıq</a>
+  {% if (ekran == "siyahi" and melumat.yaza_biler) or ekran == "yeni" %}
+  <span class="ai-fault-btns" style="margin-left:auto">
+    <button type="button" class="btn ai-glow" data-ai-fault="ses">🎙 Səslə bildir</button>
+    <button type="button" class="btn ai-glow" data-ai-fault="foto">📷 Fotoyla bildir</button>
+    {% if ekran == "siyahi" %}<a class="btn p" href="{{ url_for('nasazliq.yeni') }}">+ Yeni nasazlıq</a>{% endif %}
+  </span>
   {% endif %}
 </div>
 

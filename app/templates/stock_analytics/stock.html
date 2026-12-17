@@ -19,7 +19,7 @@
   .chip-normal { background: var(--yasil-fon); color: var(--yasil-metn); }
   .sub-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   .sub-table th, .sub-table td { padding: 6px 8px; border-bottom: 1px solid var(--xett-acig); text-align: left; font-size: 13px; }
-  .sub-table th { background: #f4f2ed; font-weight: 600; color: #55534e; }
+  .sub-table th { background: var(--kart-yumusaq); font-weight: 600; color: #55534e; }
   .sub-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
   @media (max-width: 720px) {
     .stock-toolbar { flex-direction: column; align-items: stretch; }
@@ -56,10 +56,8 @@
 
 <div class="card stock-filter">
   <div class="setir">
-    <label class="sel" for="inp-date-from">Başlanğıc tarixi</label>
-    <input class="inp" id="inp-date-from" type="date">
-    <label class="sel" for="inp-date-to">Bitmə tarixi</label>
-    <input class="inp" id="inp-date-to" type="date">
+    <label class="ff-sah"><span class="sm mut">Başlanğıc tarixi</span><input class="inp" id="inp-date-from" type="date"></label>
+    <label class="ff-sah"><span class="sm mut">Bitmə tarixi</span><input class="inp" id="inp-date-to" type="date"></label>
     <button class="btn" id="btn-yukle">Yüklə</button>
   </div>
 </div>

@@ -172,6 +172,13 @@ def _ilkin(db, args):
     qeyd = args.get("qeyd", "").strip()
     if qeyd:
         ilkin["qeyd"] = qeyd[:500]
+    nov = args.get("nov", "").strip()
+    if nov and len(nov) <= 20 and db.execute("SELECT 1 FROM fault_types WHERE kod = ?", (nov,)).fetchone():
+        ilkin["nov"] = nov  # AI (səs/foto) ilə doldurulmuş forma
+    if args.get("dayanma") in ("1", "0"):
+        ilkin["dayanma"] = args.get("dayanma") == "1"
+    if args.get("ai") == "1":
+        ilkin["ai"] = True
     qebul = args.get("qebul", "")
     if POST.fullmatch(qebul):
         ilkin["qebul"] = qebul  # E2: post indicə qəbul edilib

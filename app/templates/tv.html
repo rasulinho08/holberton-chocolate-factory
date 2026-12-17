@@ -1,0 +1,350 @@
+<!doctype html>
+{#- KakaoOS · Canlı Rəqəmsal Əkiz (Andon TV). Sexdəki böyük ekran üçün, tam ekran, 10 saniyədə bir yenilənir.
+    Məlumat: /api/tv. Klaviatura: F — tam ekran, S — səs, D — dayanma simulyasiyası (yalnız ekranda, bazaya yazmır). -#}
+<html lang="az" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canlı TV · KakaoOS</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0704; --panel: #170e09; --panel2: #1f140d; --line: #33231a; --txt: #f6ebdf; --mut: #a8907f;
+      --car: #f6c770; --car2: #d4913a; --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444; --choc: #7a3e22;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(212,145,58,.12), transparent 60%),
+        radial-gradient(900px 500px at 110% 110%, rgba(122,62,34,.25), transparent 60%), var(--bg);
+    }
+    .tv { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; padding: 18px 22px 0; gap: 14px; }
+    header { display: flex; align-items: center; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 8px 24px -8px rgba(212,145,58,.6); }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+    .brand h1 b { background: linear-gradient(135deg, var(--car), var(--car2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .brand p { margin: 0; font-size: 12.5px; color: var(--mut); }
+    .live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: rgba(239,68,68,.12); color: #fca5a5; font-weight: 700; font-size: 12px; letter-spacing: .12em; }
+    .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); animation: blink 1.2s infinite; }
+    @keyframes blink { 50% { opacity: .2; } }
+    .sim { display: none; padding: 6px 12px; border-radius: 99px; background: rgba(245,158,11,.15); color: #fcd34d; font-weight: 700; font-size: 12px; letter-spacing: .1em; }
+    .sim.on { display: inline-flex; }
+    .sp { flex: 1; }
+    .pill { padding: 8px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+    .pill .d { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .clock { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace, monospace; font-size: 34px; font-weight: 700; letter-spacing: .02em; }
+    .clock small { display: block; font-family: Inter; font-size: 12px; color: var(--mut); font-weight: 500; text-align: right; letter-spacing: 0; }
+    .tbtn { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .tbtn:hover { border-color: var(--car2); }
+
+    main { display: grid; grid-template-columns: 1fr 380px; gap: 14px; min-height: 0; }
+    .card { background: linear-gradient(180deg, var(--panel), #130b07); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; min-height: 0; }
+    .card h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--mut); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .left { display: grid; grid-template-rows: 1fr auto; gap: 14px; min-height: 0; }
+    .twin { position: relative; overflow: hidden; }
+    .twin svg { width: 100%; height: calc(100% - 28px); display: block; }
+    .st-box { transition: stroke .3s, fill .3s; }
+    .st.normal .st-box { stroke: #2f6b45; fill: #13201a; }
+    .st.nasazliq .st-box { stroke: var(--warn); fill: #2a1d0b; }
+    .st.dayanma .st-box { stroke: var(--bad); fill: #2d0f0f; }
+    .st.dayanma .halo { animation: halo 1.2s ease-out infinite; }
+    @keyframes halo { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.18); } }
+    .halo { transform-box: fill-box; transform-origin: center; opacity: 0; }
+    .st-ic { font-size: 34px; }
+    .st-kod { font: 700 15px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; fill: var(--car); }
+    .st-ad { font: 700 19px Inter, system-ui, sans-serif; fill: var(--txt); }
+    .st-stat { font: 600 13px Inter, system-ui, sans-serif; }
+    .st.normal .st-stat { fill: #4ade80; } .st.nasazliq .st-stat { fill: #fbbf24; } .st.dayanma .st-stat { fill: #f87171; }
+    .st-tag { font: 500 12px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; fill: var(--mut); }
+    .pipe-bg { stroke: #2a1a10; stroke-width: 22; fill: none; stroke-linecap: round; }
+    .pipe { stroke: url(#choc); stroke-width: 12; fill: none; stroke-linecap: round; stroke-dasharray: 18 14; animation: flow 1s linear infinite; }
+    .pipe.stop { stroke: #3a2a20; animation: none; stroke-dasharray: 4 10; }
+    @keyframes flow { to { stroke-dashoffset: -32; } }
+    .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--mut); position: absolute; left: 18px; bottom: 12px; }
+    .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .legend .l1::before { background: var(--ok); } .legend .l2::before { background: var(--warn); } .legend .l3::before { background: var(--bad); }
+
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .kpi { padding: 14px 16px; }
+    .kpi .v { font-size: 38px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .kpi .l { font-size: 12px; color: var(--mut); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+    .kpi .s { font-size: 12.5px; color: var(--mut); margin-top: 2px; }
+    .v.bad { color: #f87171; } .v.warn { color: #fbbf24; } .v.ok { color: #4ade80; } .v.car { color: var(--car); }
+
+    .right { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; min-height: 0; }
+    .health { display: flex; align-items: center; gap: 16px; }
+    .gauge { width: 132px; height: 132px; flex: none; }
+    .gauge .tr { stroke: #2a1a10; } .gauge .ar { transition: stroke-dashoffset 1s ease, stroke .4s; }
+    .gauge text { font: 800 34px Inter; fill: var(--txt); } .gauge .u { font: 600 11px Inter; fill: var(--mut); }
+    .health .ht { font-size: 18px; font-weight: 700; } .health .hs { font-size: 13px; color: var(--mut); margin-top: 4px; line-height: 1.45; }
+    .pred-it { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .pred-it:last-child { border-bottom: 0; }
+    .pred-it .t { font-weight: 700; font-size: 14px; } .pred-it .t code { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; color: var(--car); font-size: 12.5px; margin-right: 6px; }
+    .pred-it .m { font-size: 12.5px; color: var(--mut); grid-column: 1 / -1; }
+    .risk { font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+    .bar { grid-column: 1 / -1; height: 5px; border-radius: 4px; background: #2a1a10; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 1s; }
+    .alerts { overflow: hidden; display: flex; flex-direction: column; }
+    .alerts ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+    .alerts li { padding: 10px 12px; border-radius: 12px; background: var(--panel2); margin-bottom: 8px; border-left: 3px solid var(--warn); font-size: 13.5px; animation: in .4s ease both; }
+    .alerts li.high { border-left-color: var(--bad); }
+    .alerts li b { display: block; font-size: 13px; margin-bottom: 2px; }
+    .alerts li span { color: var(--mut); }
+    @keyframes in { from { opacity: 0; transform: translateX(10px); } }
+    footer { height: 46px; margin: 0 -22px; border-top: 1px solid var(--line); background: #0a0503; display: flex; align-items: center; overflow: hidden; }
+    .tk-l { flex: none; height: 100%; display: flex; align-items: center; padding: 0 18px; background: linear-gradient(135deg, var(--car), var(--car2)); color: #2a1710; font-weight: 800; font-size: 13px; letter-spacing: .1em; }
+    .tk { white-space: nowrap; animation: tk 50s linear infinite; padding-left: 100%; font-size: 15px; }
+    .tk span { margin-right: 60px; } .tk b { color: var(--car); }
+    @keyframes tk { to { transform: translateX(-100%); } }
+    .flash { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 rgba(239,68,68,0); z-index: 50; }
+    .flash.on { animation: flash 1.2s ease 3; }
+    @keyframes flash { 50% { box-shadow: inset 0 0 120px 30px rgba(239,68,68,.55); } }
+    .banner { position: fixed; left: 50%; top: 90px; transform: translateX(-50%) translateY(-20px); opacity: 0; z-index: 60; transition: .35s; background: #7f1d1d; border: 1px solid #ef4444; color: #fff; padding: 14px 22px; border-radius: 14px; font-weight: 700; font-size: 20px; box-shadow: 0 20px 60px -10px rgba(239,68,68,.6); }
+    .banner.on { opacity: 1; transform: translateX(-50%); }
+    @media (max-width: 1200px) { main { grid-template-columns: 1fr; } .right { display: none; } .kpis { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+</head>
+<body>
+<div class="tv">
+  <header>
+    <div class="brand">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+      <div><h1>Kakao<b>OS</b> · Rəqəmsal Əkiz</h1><p>Şokolad zavodu — istehsal xəttinin canlı vəziyyəti</p></div>
+    </div>
+    <span class="live"><i></i>CANLI</span>
+    <span class="sim" id="sim">SİMULYASİYA</span>
+    <span class="sp"></span>
+    <span class="pill" id="shift"><span class="d"></span><span>Növbə yüklənir…</span></span>
+    <button class="tbtn" id="snd" title="Səsli elanlar (S)">🔈 Səs</button>
+    <button class="tbtn" id="fs" title="Tam ekran (F)">⛶ Tam ekran</button>
+    <a class="tbtn" href="/">← Panel</a>
+    <div class="clock" id="clock">--:--:--<small id="date"></small></div>
+  </header>
+
+  <main>
+    <section class="left">
+      <div class="card twin">
+        <h2>⚙ İstehsal xətti · kakao paxlasından hazır məhsula</h2>
+        <svg id="twin" viewBox="0 50 1600 480" preserveAspectRatio="xMidYMid meet" aria-label="İstehsal xəttinin sxemi">
+          <defs>
+            <linearGradient id="choc" x1="0" x2="1"><stop offset="0" stop-color="#d4913a"/><stop offset=".5" stop-color="#8a4a26"/><stop offset="1" stop-color="#f6c770"/></linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+          </defs>
+          <g id="pipes"></g>
+          <g id="beans"></g>
+          <g id="stations"></g>
+        </svg>
+        <div class="legend"><span class="l1">Normal işləyir</span><span class="l2">Açıq nasazlıq</span><span class="l3">Dayanma — axın kəsilib</span></div>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><div class="l">Bu gün istehsal</div><div class="v car" id="k-today">—</div><div class="s">kq · təhvil qeydlərindən</div></div>
+        <div class="card kpi"><div class="l">Son 7 gün</div><div class="v" id="k-7d">—</div><div class="s">kq şokolad</div></div>
+        <div class="card kpi"><div class="l">Açıq nasazlıq</div><div class="v warn" id="k-open">—</div><div class="s" id="k-open-s">&nbsp;</div></div>
+        <div class="card kpi"><div class="l">Dayanma (24s)</div><div class="v bad" id="k-down">—</div><div class="s">dəqiqə</div></div>
+        <div class="card kpi"><div class="l">Növbədə heyət</div><div class="v ok" id="k-staff">—</div><div class="s" id="k-staff-s">&nbsp;</div></div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="card">
+        <h2>❤ Zavodun sağlamlığı</h2>
+        <div class="health">
+          <svg class="gauge" viewBox="0 0 120 120">
+            <circle class="tr" cx="60" cy="60" r="50" fill="none" stroke-width="11"/>
+            <circle class="ar" id="g-arc" cx="60" cy="60" r="50" fill="none" stroke-width="11" stroke-linecap="round"
+                    stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)" stroke="#22c55e"/>
+            <text x="60" y="66" text-anchor="middle" id="g-val">--</text>
+            <text x="60" y="84" text-anchor="middle" class="u">/ 100</text>
+          </svg>
+          <div><div class="ht" id="h-t">Yüklənir…</div><div class="hs" id="h-s"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>🔮 AI proqnoz · növbəti nasazlıq</h2>
+        <div id="pred"></div>
+      </div>
+      <div class="card alerts">
+        <h2>🔔 Aktiv xəbərdarlıqlar</h2>
+        <ul id="alerts"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer><div class="tk-l">KakaoOS ▸</div><div class="tk" id="ticker">Məlumat yüklənir…</div></footer>
+</div>
+<div class="flash" id="flash"></div>
+<div class="banner" id="banner"></div>
+
+<script>
+(function () {
+  "use strict";
+  var IKON = { Z01: "🫘", Z02: "🔥", Z03: "🔨", Z04: "⚙️", Z05: "🌀", Z06: "🌡️", Z07: "🍫", Z08: "📦", Z09: "🏬", Z18: "🚚" };
+  var STAT = { normal: "● İşləyir", nasazliq: "▲ Nasazlıq", dayanma: "■ DAYANMA" };
+  var POS = [[150,150],[475,150],[800,150],[1125,150],[1450,150],[1450,420],[1125,420],[800,420],[475,420],[150,420]];
+  var W = 250, H = 150;
+  var NS = "http://www.w3.org/2000/svg";
+  var sesAcik = false, sim = null, evvelki = null, son = null;
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, txt) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function n(x) { return Math.round(+x || 0).toLocaleString("az-AZ").replace(/,/g, " "); }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function seg(a, b) {
+    // iki stansiya arasında boru yolu (sağ kənarda U-dönüş)
+    if (a[1] !== b[1]) return "M" + a[0] + " " + (a[1] + H / 2) + " L" + b[0] + " " + (b[1] - H / 2);
+    var dir = b[0] > a[0] ? 1 : -1;
+    return "M" + (a[0] + dir * W / 2) + " " + a[1] + " L" + (b[0] - dir * W / 2) + " " + b[1];
+  }
+
+  function cek(line) {
+    var pipes = $("pipes"), beans = $("beans"), sts = $("stations");
+    pipes.innerHTML = ""; beans.innerHTML = ""; sts.innerHTML = "";
+    var kesildi = false;
+    // xammal girişi və hazır məhsul çıxışı
+    pipes.appendChild(el("path", { d: "M10 150 L" + (POS[0][0] - W / 2) + " 150", class: "pipe-bg" }));
+    pipes.appendChild(el("path", { d: "M10 150 L" + (POS[0][0] - W / 2) + " 150", class: "pipe" }));
+    line.forEach(function (z, i) {
+      // Dayanan stansiyanın çıxışı kəsilir; aşağı axın bufer ehtiyatı ilə işləməyə davam edir
+      kesildi = z.status === "dayanma";
+      if (i < line.length - 1) {
+        var d = seg(POS[i], POS[i + 1]);
+        pipes.appendChild(el("path", { d: d, class: "pipe-bg" }));
+        var p = el("path", { d: d, class: "pipe" + (kesildi ? " stop" : ""), id: "seg" + i });
+        pipes.appendChild(p);
+        if (!kesildi) {
+          for (var k = 0; k < 2; k++) {
+            var c = el("circle", { r: 7, fill: "#f6c770", filter: "url(#glow)", opacity: ".9" });
+            var am = el("animateMotion", { dur: "2.4s", repeatCount: "indefinite", begin: (k * 1.2) + "s" });
+            am.appendChild(el("mpath", { href: "#seg" + i }));
+            c.appendChild(am); beans.appendChild(c);
+            var c2 = el("circle", { r: 4, fill: "#5a2a14" });
+            var am2 = el("animateMotion", { dur: "2.4s", repeatCount: "indefinite", begin: (k * 1.2) + "s" });
+            am2.appendChild(el("mpath", { href: "#seg" + i }));
+            c2.appendChild(am2); beans.appendChild(c2);
+          }
+        }
+      }
+      var x = POS[i][0] - W / 2, y = POS[i][1] - H / 2;
+      var g = el("g", { class: "st " + z.status, transform: "translate(" + x + " " + y + ")" });
+      g.appendChild(el("title", {}, z.kod + " · " + z.tam_ad));
+      g.appendChild(el("rect", { class: "halo", x: 0, y: 0, width: W, height: H, rx: 22, fill: "none", stroke: "#ef4444", "stroke-width": 4 }));
+      g.appendChild(el("rect", { class: "st-box", x: 0, y: 0, width: W, height: H, rx: 22, "stroke-width": 2.5 }));
+      g.appendChild(el("text", { class: "st-ic", x: 22, y: 62 }, IKON[z.kod] || "⚙️"));
+      g.appendChild(el("text", { class: "st-kod", x: 78, y: 36 }, z.kod));
+      g.appendChild(el("text", { class: "st-ad", x: 78, y: 62 }, z.ad));
+      g.appendChild(el("text", { class: "st-stat", x: 22, y: 104 }, STAT[z.status] || z.status));
+      var f = (z.nasazliqlar || [])[0];
+      if (f) g.appendChild(el("text", { class: "st-tag", x: 22, y: 128 }, f.tag + (z.nasazliqlar.length > 1 ? "  +" + (z.nasazliqlar.length - 1) : "")));
+      else g.appendChild(el("text", { class: "st-tag", x: 22, y: 128 }, "nasazlıq yoxdur"));
+      sts.appendChild(g);
+    });
+    var lastOk = line[line.length - 1].status !== "dayanma";
+    pipes.appendChild(el("path", { d: "M" + (POS[9][0] - W / 2) + " 420 L10 420", class: "pipe-bg" }));
+    pipes.appendChild(el("path", { d: "M" + (POS[9][0] - W / 2) + " 420 L10 420", class: "pipe" + (lastOk ? "" : " stop") }));
+  }
+
+  function danis(t) {
+    if (!sesAcik || !("speechSynthesis" in window)) return;
+    var u = new SpeechSynthesisUtterance(t);
+    var v = speechSynthesis.getVoices().find(function (v) { return /^az|^tr/i.test(v.lang); });
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "tr-TR";
+    speechSynthesis.speak(u);
+  }
+  function hadise(z) {
+    var b = $("banner"); b.textContent = "⚠ DAYANMA · " + z.kod + " " + z.ad;
+    b.classList.add("on"); $("flash").classList.remove("on"); void $("flash").offsetWidth; $("flash").classList.add("on");
+    setTimeout(function () { b.classList.remove("on"); }, 6000);
+    danis("Diqqət! " + z.ad + " zonasında dayanma qeydə alındı.");
+  }
+
+  function render(d) {
+    son = d;
+    var line = d.line.map(function (z) { return Object.assign({}, z); });
+    if (sim != null) { line[sim].status = "dayanma"; line[sim].nasazliqlar = [{ tag: "SİMULYASİYA" }]; }
+    // yeni dayanma aşkarlandı?
+    if (evvelki) line.forEach(function (z, i) { if (z.status === "dayanma" && evvelki[i] !== "dayanma") hadise(z); });
+    evvelki = line.map(function (z) { return z.status; });
+    cek(line);
+
+    var h = d.health || {}, s = d.summary || {}, sc = +h.score || 0;
+    var col = sc >= 75 ? "#22c55e" : sc >= 50 ? "#f59e0b" : "#ef4444";
+    if (sim != null) { sc = Math.max(5, sc - 18); col = "#ef4444"; }
+    $("g-arc").style.strokeDashoffset = 314.16 * (1 - sc / 100); $("g-arc").setAttribute("stroke", col);
+    $("g-val").textContent = sc;
+    $("h-t").textContent = sc >= 75 ? "Stabil işləyir" : sc >= 50 ? "Diqqət tələb edir" : "Kritik vəziyyət";
+    $("h-s").textContent = (h.active_downtime_count || 0) + " aktiv dayanma · " + (s.critical_fault_count || 0) + " kritik (A) nasazlıq · " + (s.low_stock_count || 0) + " aşağı qalıq";
+
+    var p = d.production || {};
+    $("k-today").textContent = n(d.today_kg);
+    var t7 = (d.trend7 && d.trend7.total_production_kg) || p.total_kg || 0;
+    $("k-7d").textContent = n(t7);
+    $("k-open").textContent = s.open_fault_count || 0;
+    $("k-open-s").textContent = (s.critical_fault_count || 0) + " kritik (A sinfi)";
+    $("k-down").textContent = n(h.downtime_minutes_24h);
+    $("k-staff").textContent = s.on_duty_staff_count || 0;
+    $("k-staff-s").textContent = "plan: " + (s.scheduled_staff_count || 0) + " nəfər";
+    $("shift").innerHTML = d.shift ? '<span class="d"></span><span>Briqada <b>' + esc(d.shift.brigade) + "</b> · " + esc(d.shift.supervisor || "") + "</span>"
+      : '<span class="d" style="background:#a8907f;box-shadow:none"></span><span>Açıq növbə yoxdur</span>';
+
+    $("pred").innerHTML = (d.predict || []).slice(0, 3).map(function (x) {
+      var g = x.qalan_gun <= 0 ? "gecikib — indi yoxlayın" : x.qalan_gun < 1 ? "~" + Math.round(x.qalan_gun * 24) + " saat" : "~" + x.qalan_gun.toFixed(1) + " gün";
+      var rc = x.risk >= 70 ? "#f87171" : x.risk >= 45 ? "#fbbf24" : "#4ade80";
+      return '<div class="pred-it"><div class="t"><code>' + esc(x.tag) + "</code>" + esc(x.ad) + '</div><div class="risk" style="color:' + rc + '">' + x.risk + '%</div>' +
+        '<div class="bar"><i style="width:' + x.risk + '%"></i></div>' +
+        '<div class="m">Növbəti nasazlıq: <b>' + g + "</b> · MTBF " + x.mtbf_gun + " gün · " + esc(x.tipik_nasazliq) +
+        (x.ehtiyat_hazir === false ? ' · <span style="color:#f87171">ehtiyat hissə yoxdur</span>' : x.ehtiyat_hazir ? " · ehtiyat hissə hazırdır ✓" : "") + "</div></div>";
+    }).join("") || '<div class="m" style="color:var(--mut)">Tarixçə kifayət deyil</div>';
+
+    $("alerts").innerHTML = (d.alerts || []).map(function (a) {
+      return '<li class="' + (a.severity === "high" ? "high" : "") + '"><b>' + esc(a.title) + "</b><span>" + esc(a.message) + "</span></li>";
+    }).join("") || '<li style="border-left-color:#22c55e"><b>Hər şey qaydasındadır</b><span>Aktiv xəbərdarlıq yoxdur</span></li>';
+
+    var tk = [];
+    if (d.shift) tk.push("👷 Növbədə: <b>Briqada " + esc(d.shift.brigade) + "</b> — " + (d.staff || []).map(function (u) { return esc(u.name); }).join(", "));
+    (d.alerts || []).forEach(function (a) { tk.push("⚠ <b>" + esc(a.title) + ":</b> " + esc(a.message)); });
+    (d.predict || []).slice(0, 2).forEach(function (x) { tk.push("🔮 <b>" + esc(x.tag) + "</b>: " + esc(x.tovsiye)); });
+    tk.push("🍫 Son 7 gündə <b>" + n(t7) + " kq</b> şokolad istehsal olunub");
+    $("ticker").innerHTML = tk.map(function (t) { return "<span>" + t + "</span>"; }).join("");
+  }
+
+  function yukle() {
+    fetch("/api/tv", { credentials: "same-origin" }).then(function (r) {
+      if (r.status === 401) { location.href = "/login?next=/tv"; return null; }
+      return r.json();
+    }).then(function (j) { if (j && j.success) render(j.data); }).catch(function () {});
+  }
+  function saat() {
+    var d = new Date();
+    $("clock").firstChild.nodeValue = d.toTimeString().slice(0, 8);
+    var AY = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"];
+    var GUN = ["bazar","bazar ertəsi","çərşənbə axşamı","çərşənbə","cümə axşamı","cümə","şənbə"];
+    $("date").textContent = d.getDate() + " " + AY[d.getMonth()] + ", " + GUN[d.getDay()];
+  }
+  $("fs").onclick = function () { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); };
+  $("snd").onclick = function () { sesAcik = !sesAcik; this.textContent = sesAcik ? "🔊 Səs açıq" : "🔈 Səs"; if (sesAcik) danis("KakaoOS səsli elanlar aktivdir."); };
+  document.addEventListener("keydown", function (e) {
+    var k = e.key.toLowerCase();
+    if (k === "f") $("fs").click();
+    else if (k === "s") $("snd").click();
+    else if (k === "d" && son) {
+      // Demo: növbəti işləyən stansiyada dayanma simulyasiyası (bazaya heç nə yazılmır)
+      if (sim != null) { sim = null; $("sim").classList.remove("on"); }
+      else { var idx = son.line.findIndex(function (z) { return z.status === "normal"; }); sim = idx >= 0 ? idx : 4; $("sim").classList.add("on"); }
+      render(son);
+    }
+  });
+  saat(); setInterval(saat, 1000);
+  yukle(); setInterval(yukle, 10000);
+})();
+</script>
+</body>
+</html>

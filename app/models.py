@@ -387,3 +387,8 @@ def schema_objects(conn: sqlite3.Connection) -> dict[str, str]:
         """
     ).fetchall()
     return {row["name"]: row["type"] for row in rows}
+
+
+def init_db(conn: sqlite3.Connection) -> None:
+    """Köhnə testlərlə uyğunluq üçün: create_schema-nın ləqəbi."""
+    create_schema(conn)

@@ -1,0 +1,14 @@
+[project]
+name = "holberton-chocolate-factory"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "Flask>=3.0.0",
+    "Flask-Login>=0.6.3",
+    "python-dotenv>=1.0.0",
+    "scikit-learn>=1.3.0",
+]
+
+[tool.vercel]
+# index.py: demo bazanı /tmp-ə köçürür və Flask app-ı qaytarır
+entrypoint = "index:app"

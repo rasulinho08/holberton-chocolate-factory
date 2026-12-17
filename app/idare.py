@@ -223,6 +223,12 @@ def gather_dashboard_data(conn, now, role, user_id, cfg):
     result["alerts"] = alerts
     result["summary"]["active_alert_count"] = len(alerts)
 
+    # 6. Zavod Sağlamlıq Skoru (0–100) və analitik xülasələr (UI qrafikləri üçün)
+    result["health_score"] = _compute_health_score(result)
+    result["production_summary"] = _get_production_summary(conn)
+    result["fault_breakdown"] = _get_fault_breakdown(faults)
+    result["trend_series"] = _get_trend_series(conn, now)
+
     return result
 
 
@@ -442,3 +448,165 @@ def _get_low_stock(conn):
         }
         for p in parts
     ]
+
+
+def _compute_health_score(data: dict[str, Any]) -> dict[str, Any]:
+    """Zavodun cari sağlamlıq indeksini (0–100) canlı göstəricilərə görə hesablayır."""
+    summary = data.get("summary") or {}
+    zones = data.get("zone_downtime") or []
+    alerts = data.get("alerts") or []
+
+    active_downtime = sum(int(z.get("active_downtime_faults") or 0) for z in zones)
+    downtime_24h = sum(int(z.get("recorded_downtime_minutes") or 0) for z in zones)
+    critical_faults = int(summary.get("critical_fault_count") or 0)
+    open_faults = int(summary.get("open_fault_count") or 0)
+    other_faults = max(0, open_faults - critical_faults)
+    low_stock = int(summary.get("low_stock_count") or 0)
+    high_alerts = sum(1 for a in alerts if a.get("severity") == "high")
+
+    penalty = (
+        min(42, active_downtime * 18)
+        + min(30, critical_faults * 10)
+        + min(16, other_faults * 3)
+        + min(12, low_stock * 3)
+        + min(12, high_alerts * 4)
+    )
+    score = max(0, min(100, 100 - penalty))
+
+    if score >= 80:
+        status, label = "optimal", "Stabil işləyir"
+    elif score >= 55:
+        status, label = "warning", "Diqqət tələb edir"
+    else:
+        status, label = "critical", "Kritik vəziyyət"
+
+    return {
+        "score": score,
+        "status": status,
+        "label": label,
+        "active_downtime_count": active_downtime,
+        "downtime_minutes_24h": downtime_24h,
+    }
+
+
+def _get_production_summary(conn) -> dict[str, Any]:
+    """Təhvil hesabatları üzrə şokolad istehsalı bölgüsü (kq)."""
+    labels = {"tund": "Tünd şokolad", "sudlu": "Südlü şokolad", "ag": "Ağ şokolad"}
+    totals = {"tund": 0.0, "sudlu": 0.0, "ag": 0.0}
+    rows = conn.execute(
+        """
+        SELECT hp.mehsul, COALESCE(SUM(hp.miqdar_kq), 0) AS total_kg
+        FROM handover_production hp
+        GROUP BY hp.mehsul
+        """
+    ).fetchall()
+    for r in rows:
+        code = r["mehsul"]
+        if code in totals:
+            totals[code] = round(float(r["total_kg"] or 0.0), 1)
+
+    total_kg = round(sum(totals.values()), 1)
+    by_product = []
+    for code in ("tund", "sudlu", "ag"):
+        kg = totals[code]
+        share = round((kg / total_kg) * 100, 1) if total_kg > 0 else 0.0
+        by_product.append(
+            {
+                "code": code,
+                "label": labels[code],
+                "kg": kg,
+                "share_pct": share,
+            }
+        )
+    return {"total_kg": total_kg, "by_product": by_product}
+
+
+def _get_fault_breakdown(open_faults: list[dict[str, Any]]) -> dict[str, Any]:
+    """Açıq nasazlıqların kritiklik və status bölgüsü."""
+    by_crit = {"A": 0, "B": 0, "C": 0}
+    by_status = {"aciq": 0, "qebul": 0, "icrada": 0}
+    for f in open_faults:
+        c = f.get("criticality")
+        if c in by_crit:
+            by_crit[c] += 1
+        s = f.get("status")
+        if s in by_status:
+            by_status[s] += 1
+    return {"by_criticality": by_crit, "by_status": by_status}
+
+
+def _get_trend_series(conn, now: datetime) -> dict[str, Any]:
+    """Son 7, 14 və 30 gün üzrə gündəlik istehsal (kq) və dayanma/nasazlıq seriyası."""
+    prod_by_day: dict[str, float] = {}
+    rows = conn.execute(
+        """
+        SELECT substr(COALESCE(h.vaxt, s.baslama), 1, 10) AS gun,
+               COALESCE(SUM(hp.miqdar_kq), 0) AS kg
+        FROM handover_production hp
+        JOIN handovers h ON h.id = hp.handover_id
+        JOIN shifts s ON s.id = h.shift_id
+        GROUP BY gun
+        """
+    ).fetchall()
+    for r in rows:
+        if r["gun"]:
+            prod_by_day[r["gun"]] = round(float(r["kg"] or 0.0), 1)
+
+    fault_by_day: dict[str, int] = {}
+    down_by_day: dict[str, int] = {}
+    frows = conn.execute(
+        """
+        SELECT substr(acilma, 1, 10) AS gun,
+               COUNT(*) AS cnt,
+               COALESCE(SUM(COALESCE(dayanma_deq, 0)), 0) AS dmin
+        FROM faults
+        GROUP BY gun
+        """
+    ).fetchall()
+    for r in frows:
+        if r["gun"]:
+            fault_by_day[r["gun"]] = int(r["cnt"] or 0)
+            down_by_day[r["gun"]] = int(r["dmin"] or 0)
+
+    def build_window(days: int) -> dict[str, Any]:
+        dates: list[str] = []
+        labels: list[str] = []
+        prod_vals: list[float] = []
+        prev_prod_vals: list[float] = []
+        fault_vals: list[int] = []
+        down_vals: list[int] = []
+
+        for offset in range(days - 1, -1, -1):
+            d = (now - timedelta(days=offset)).date()
+            iso = d.isoformat()
+            prev_iso = (d - timedelta(days=days)).isoformat()
+            dates.append(iso)
+            labels.append(d.strftime("%d.%m"))
+            prod_vals.append(prod_by_day.get(iso, 0.0))
+            prev_prod_vals.append(prod_by_day.get(prev_iso, 0.0))
+            fault_vals.append(fault_by_day.get(iso, 0))
+            down_vals.append(down_by_day.get(iso, 0))
+
+        # Əgər əvvəlki dövr boşdursa, orta xətt kimi cari dövrün ortalamasını hesabla
+        avg_val = round(sum(prod_vals) / max(1, sum(1 for v in prod_vals if v > 0)), 1) if any(prod_vals) else 0.0
+        if not any(prev_prod_vals) and avg_val > 0:
+            prev_prod_vals = [avg_val for _ in prod_vals]
+
+        return {
+            "days": days,
+            "dates": dates,
+            "labels": labels,
+            "production_kg": prod_vals,
+            "previous_kg": prev_prod_vals,
+            "fault_counts": fault_vals,
+            "downtime_minutes": down_vals,
+            "total_production_kg": round(sum(prod_vals), 1),
+            "total_faults": sum(fault_vals),
+            "total_downtime_minutes": sum(down_vals),
+        }
+
+    return {
+        "7": build_window(7),
+        "14": build_window(14),
+        "30": build_window(30),
+    }

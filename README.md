@@ -1,6 +1,39 @@
-﻿# Şokolad zavodu platforması
+# KakaoOS — Ağıllı şokolad zavodu platforması
 
-Holberton Chocolate Factory layihəsi üçün Flask əsaslı daxili idarəetmə platformasıdır. Layihənin məqsədi zavodun strukturunu, giriş/rol mexanizmini, baza sxemini və mövcud modulları (plan, struktur) vahid sistemdə təqdim etməkdir.
+> Holberton Chocolate Factory · Flask əsaslı daxili idarəetmə platforması: növbə, nasazlıq, anbar, analitika — **AI ilə**.
+
+## ✨ Yeniliklər (KakaoOS buraxılışı)
+
+| Funksiya | Harada | Nə edir |
+|---|---|---|
+| 📺 **Canlı Rəqəmsal Əkiz (TV rejimi)** | `/tv` (yuxarıda "Canlı TV") | İstehsal xəttini (Z01 → Z18) canlı göstərir: şokolad borularla axır, dayanan zona qırmızı yanır, axın kəsilir, səsli elan verilir. Sexdəki böyük ekran üçündür. `F` tam ekran, `S` səs, `D` dayanma simulyasiyası (bazaya yazmır) |
+| 🎙 **Səslə nasazlıq bildirişi** | Nasazlıqlar → "Səslə bildir", ana səhifə, ⌘K | Operator danışır (az-AZ), AI qurğunu, komponenti, nasazlıq növünü, kimə gedəcəyini və dayanmanı tapır, formu doldurur. Operator yoxlayıb "Göndər"ə basır |
+| 📷 **Fotoyla nasazlıq bildirişi** | Nasazlıqlar → "Fotoyla bildir" | Qurğunun şəklini çəkir, Gemini Vision nə gördüyünü yazır və formu doldurur (`GEMINI_API_KEY` lazımdır) |
+| 🔮 **Proqnozlaşdırıcı texniki xidmət** | İdarə paneli, ana səhifə, TV | Hər qurğu üçün MTBF, "növbəti nasazlığa ~N gün", 7 günlük ehtimal (`1 − e^(−7/MTBF)`), risk skoru və ehtiyat hissəsinin anbarda olub-olmaması |
+| ⌘K **Komanda paneli** | `Ctrl+K` və ya `/` | Səhifələr, qurğular, zonalar, ehtiyat hissələri, nasazlıq #ID axtarışı + "AI-dan soruş" |
+| 🌓 **Dark mode + yeni brend** | Yuxarı sağda ☀/🌙 | Şokolad–karamel palitrası, yeni loqo, animasiyalar |
+| 🗣 **Səsli AI köməkçi** | AI Köməkçi → 🎙 | Səslə sual verirsən, cavabı səsli oxuyur; hansı modelin cavab verdiyi göstərilir (Gemini / Lokal SQL) |
+| 📊 İstehsal qrafiki | `/monitor/production` | Tünd / südlü / ağ şokolad üzrə yığılmış sütun qrafiki (əvvəl boş yer idi) |
+
+### Düzəldilən xətalar
+- `ai/llm.py`: Anthropic cavabı alındıqdan sonra kod OpenAI-yə də sorğu göndərib cavabı üstələyirdi (`if` → `elif`). AI faktiki işləmirdi.
+- Gemini provayderi əlavə olundu (mətn + şəkil, JSON rejimi).
+- AI chat-ə canlı kontekst əlavə olundu: açıq nasazlıqlar, xəbərdarlıqlar, aşağı qalıqlar.
+- Analitika səhifələrində tarix filtrlərinin dağınıq görünüşü düzəldildi.
+- `app.models.init_db` köhnə testlər üçün geri qaytarıldı.
+
+### Gemini qoşmaq (2 dəqiqə)
+```bash
+# macOS / Linux
+export GEMINI_API_KEY="AIza..."
+# Windows PowerShell
+$env:GEMINI_API_KEY="AIza..."
+python -m flask --app app run
+```
+Açar yoxdursa hər şey yenə işləyir: AI chat lokal SQL ilə, səsli bildiriş lokal açar-söz analizi ilə cavab verir. Yalnız foto analizi üçün açar mütləqdir.
+> Səs tanıma (Web Speech API) Chrome/Edge-də `localhost` və ya `https` üzərində işləyir.
+
+---
 
 ## Layihə haqqında
 

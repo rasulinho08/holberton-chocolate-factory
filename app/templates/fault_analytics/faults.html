@@ -23,9 +23,11 @@
   .sub-table th, .sub-table td { padding: 6px 8px; border-bottom: 1px solid var(--xett-acig); text-align: left; font-size: 13px; }
   .sub-table th { background: #f4f2ed; font-weight: 600; color: #55534e; }
   .sub-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .mttr-card { background: #f4f2ed; border: 1px solid var(--xett); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .mttr-card { background: var(--kart-yumusaq); border: 1px solid var(--xett); border-radius: 10px; padding: 16px; margin-top: 16px; }
   .mttr-card h3 { margin: 0 0 8px; font-size: 14px; color: var(--etiket); text-transform: uppercase; letter-spacing: .05em; }
   .mttr-value { font-size: 22px; font-weight: 700; }
+  .faults-filter .setir { align-items: flex-end; flex-wrap: wrap; }
+  .ff-sah { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
   @media (max-width: 720px) {
     .faults-toolbar { flex-direction: column; align-items: stretch; }
   }
@@ -57,12 +59,10 @@
 
 <div class="card faults-filter">
   <div class="setir">
-    <input class="inp" id="inp-zone" type="search" placeholder="Zona kodu ilə filtrlə">
-    <label class="sel" for="inp-date-from">Başlanğıc tarixi</label>
-    <input class="inp" id="inp-date-from" type="date">
-    <label class="sel" for="inp-date-to">Bitmə tarixi</label>
-    <input class="inp" id="inp-date-to" type="date">
-    <button class="btn" id="btn-yukle">Yüklə</button>
+    <label class="ff-sah"><span class="sm mut">Zona</span><input class="inp" id="inp-zone" type="search" placeholder="məs. Z02"></label>
+    <label class="ff-sah"><span class="sm mut">Başlanğıc tarixi</span><input class="inp" id="inp-date-from" type="date"></label>
+    <label class="ff-sah"><span class="sm mut">Bitmə tarixi</span><input class="inp" id="inp-date-to" type="date"></label>
+    <button class="btn p" id="btn-yukle" style="align-self:flex-end">Yüklə</button>
   </div>
 </div>
 

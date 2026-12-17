@@ -1,251 +1,611 @@
-/* F4 · İdarə paneli stiləri (T5). Mövcud main.css sistemindən ayrılmaz, yalnız əlavə etmək. */
+/* F4 · İdarə paneli — Lumora Minimalist Analytics UI */
 
-:root {
-  --idare-kpi-bg: #fff;
-  --idare-kpi-border: var(--xett);
-  --idare-panel-bg: #fff;
-  --idare-empty: #f4f2ed;
-}
-
-.idare-ust {
-  margin-bottom: 8px;
-}
-.idare-ust h1 {
-  font-size: 22px;
-  margin: 0 0 4px;
-}
-.idare-ust .mut {
-  margin: 0;
-}
-
-.idare-panel-basliq {
+/* ---------- 1. Overview Başlıq ---------- */
+.ov-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
+  gap: 14px;
 }
-.idare-panel-basliq h2 {
-  font-size: 16px;
-  margin: 0;
-}
-
-/* ---------- KPI kartları ---------- */
-.idare-kpi .kpi {
-  background: var(--idare-kpi-bg);
-  border: 1px solid var(--idare-kpi-border);
-  border-radius: 10px;
-  padding: 14px 16px;
+.ov-title-row {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.idare-kpi .kpi .k {
-  font: 700 11px var(--sriftler);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--etiket);
-  margin: 0;
-}
-.idare-kpi .kpi .mz {
-  font: 700 28px var(--sriftler);
-  margin: 0;
-  color: var(--metn);
-  line-height: 1.1;
-}
-.idare-kpi .kpi .mz.empty {
-  color: var(--zeif);
-}
-
-/* ---------- Panel subdivləri ---------- */
-#panel-novbe-content,
-#panel-xebedarliglar-content,
-#panel-dayanma-content {
-  display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
-
-/* Növbə paneli */
-.shift-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 16px;
-  padding: 14px 16px;
-  background: #f4f2ed;
-  border-radius: 8px;
-}
-.shift-card .shift-info .lbl {
-  font: 700 11px var(--sriftler);
-  text-transform: uppercase;
-  color: var(--etiket);
-  margin: 0 0 2px;
-}
-.shift-info .val {
-  font-size: 15px;
+.ov-title-row h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--metn);
-  margin: 0 0 6px;
 }
-.shift-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-end;
-}
-
-/* ---------- Nasazlıq cədvəli ---------- */
-#cedvel-nasazliq-body {
-  /* doldurulur */
-}
-.crit-A { color: var(--qirmizi); font-weight: 700; }
-.crit-B { color: #8a5a00; font-weight: 600; }
-.crit-C { color: var(--zeif); }
-
-/* ---------- Zonalar üzrə dayanma ---------- */
-.zone-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  background: #f4f2ed;
-  border-radius: 8px;
-  min-width: 0;
-  width: 100%;
-}
-.zone-bar .lbl {
-  font: 700 11px var(--sriftler);
-  text-transform: uppercase;
-  color: var(--etiket);
-  margin: 0 0 4px;
-  grid-column: 1 / -1;
-}
-.zone-bar .bar-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+.ov-live-badge {
+  display: inline-flex;
   align-items: center;
-  font-size: 13px;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--yasil-fon);
+  color: var(--yasil-metn);
+  box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.22);
+  white-space: nowrap;
 }
-@media (max-width: 768px) {
-  .zone-bar .bar-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-  }
-  .zone-bar .zone-name {
-    white-space: normal;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .zone-bar .bar-track {
-    min-width: 0;
-    width: 100%;
-  }
-  .zone-bar .bar-val {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
+.ov-live-badge[data-status="warning"] {
+  background: var(--narinci-fon);
+  color: var(--narinci-metn);
+  box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.25);
 }
-.zone-bar .zone-name {
+.ov-live-badge[data-status="warning"] .ping-dot { background: #f59e0b; }
+.ov-live-badge[data-status="critical"] {
+  background: var(--qirmizi-fon);
+  color: var(--qirmizi);
+  box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.25);
+}
+.ov-live-badge[data-status="critical"] .ping-dot { background: #ef4444; }
+
+.ov-sub {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--zeif);
+}
+.ov-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- 2. 4 Sparkline KPI Kartları ---------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.kpi-box {
+  background: var(--kart);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: var(--kolge);
+  transition: box-shadow 0.15s ease;
+}
+.kpi-box:hover { box-shadow: var(--kolge-hover); }
+.kpi-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kpi-box-label {
+  font-size: 13.5px;
+  color: var(--zeif);
+  margin: 0;
+}
+.kpi-box-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--fon);
+  color: var(--metn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.kpi-box-mid {
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kpi-box-num {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--metn);
+  margin: 0;
+}
+.kpi-box-num.empty { color: var(--zeif); }
+.kpi-spark {
+  width: 88px;
+  height: 30px;
+  flex: none;
+  overflow: visible;
+  margin-bottom: 4px;
+}
+.kpi-box-foot {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--zeif);
+}
+.delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.delta-pill--ok { background: var(--yasil-fon); color: var(--yasil-metn); }
+.delta-pill--warn { background: var(--narinci-fon); color: var(--narinci-metn); }
+.delta-pill--danger { background: var(--qirmizi-fon); color: var(--qirmizi); }
+.delta-pill--neutral { background: var(--fon); color: var(--zeif); }
+
+/* ---------- AI Executive Summary Kartı ---------- */
+.ai-exec-card {
+  background: var(--kart);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: var(--kolge);
+  border-left: 3px solid var(--metn);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-exec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-exec-brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+.ai-spark-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--esas);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex: none;
+}
+.ai-exec-brand h2 {
+  font-size: 15px;
   font-weight: 600;
   color: var(--metn);
+}
+.ai-exec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.ai-bullet {
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: var(--kart-yumusaq);
+  border: 1px solid var(--xett);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--zeif);
+}
+.ai-bullet strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--metn);
+  margin-bottom: 3px;
+}
+.ai-b-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+}
+.ai-b-dot--ok { background: #22c55e; }
+.ai-b-dot--warning { background: #f59e0b; }
+.ai-b-dot--danger { background: #dc2626; }
+.ai-b-dot--info { background: #2563eb; }
+.ai-exec-recs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--xett-acig);
+}
+.ai-rec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--fon);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--metn);
+}
+
+/* ---------- 3. Panel Kartları & 2:1 Bento Grid ---------- */
+.bento-2-1 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.ops-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+}
+
+.panel-card {
+  background: var(--kart);
+  border-radius: 12px;
+  box-shadow: var(--kolge);
+  min-width: 0;
+  overflow: hidden;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 0;
+}
+.panel-head--table { padding-bottom: 14px; }
+.panel-head h2 {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--metn);
+}
+.panel-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--zeif);
+}
+.panel-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--zeif);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.panel-link:hover { color: var(--metn); }
+.panel-body {
+  padding: 16px 20px 20px;
+}
+
+/* Segmented Range / Mode Switcher */
+.range-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--fon);
+}
+.range-group button {
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--zeif);
+  font: 500 12px var(--sriftler);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.range-group button:hover { color: var(--metn); }
+.range-group button[aria-checked="true"],
+.range-group button[aria-selected="true"] {
+  background: var(--kart);
+  color: var(--metn);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(10, 10, 10, 0.05);
+}
+
+/* ---------- 4. İnteraktiv Trend Area Chart (Lumora üslubu) ---------- */
+.chart-legend {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--zeif);
+}
+.chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.leg-solid {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--esas);
+}
+.leg-dashed {
+  display: inline-block;
+  width: 14px;
+  border-top: 2px dashed #737373;
+}
+
+.chart-figure {
+  padding: 16px 20px 18px;
+}
+.chart-plot {
+  position: relative;
+  margin-left: 42px;
+  height: 204px;
+  cursor: crosshair;
+}
+.chart-yaxis {
+  position: absolute;
+  inset: 0 auto 0 -42px;
+  width: 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font-size: 11px;
+  color: var(--zeif);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.chart-grid-svg,
+.chart-data-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chart-cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #a3a3a3;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.chart-dot {
+  position: absolute;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.chart-dot--prev {
+  width: 8px;
+  height: 8px;
+  background: #737373;
+  border: 2px solid var(--kart);
+}
+.chart-dot--now {
+  width: 10px;
+  height: 10px;
+  background: var(--esas);
+  border: 2px solid var(--kart);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.chart-tip {
+  position: absolute;
+  top: 4px;
+  z-index: 15;
+  width: 184px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: var(--kart);
+  font-size: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(10, 10, 10, 0.08);
+  pointer-events: none;
+}
+.tip-date {
+  font-weight: 600;
+  color: var(--metn);
+  margin-bottom: 6px;
+}
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--zeif);
+  margin-top: 3px;
+}
+.tip-row strong,
+.tip-row span:last-child {
+  margin-left: auto;
+  color: var(--metn);
+  font-variant-numeric: tabular-nums;
+}
+.tip-foot {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--xett);
+  font-weight: 500;
+  color: var(--zeif);
+  font-variant-numeric: tabular-nums;
+}
+.chart-xaxis {
+  position: relative;
+  margin-top: 8px;
+  margin-left: 42px;
+  height: 16px;
+  font-size: 11px;
+  color: var(--zeif);
+  font-variant-numeric: tabular-nums;
+}
+.chart-xaxis span {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* ---------- 5. Ranked Bar List (Lumora Top Sources) ---------- */
+.rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 14px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rank-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+.rank-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px;
+  background: var(--fon);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rank-fill--danger { background: var(--qirmizi-fon); }
+.rank-left {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--metn);
+}
+.rank-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+.rank-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.zone-bar .bar-track {
-  height: 10px;
-  background: #e3dfd7;
-  border-radius: 5px;
-  overflow: hidden;
-}
-.zone-bar .bar-fill {
-  height: 100%;
-  background: var(--qirmizi);
-}
-.zone-bar .bar-val {
+.rank-val {
+  position: relative;
   font-variant-numeric: tabular-nums;
-  color: var(--zeif);
-}
-.zone-empty {
-  padding: 14px 16px;
-  color: var(--zeif);
-  background: #f4f2ed;
-  border-radius: 8px;
-  text-align: center;
+  font-size: 13px;
+  color: var(--metn);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-/* ---------- Xəbərdarlıq kartları ---------- */
-.alert-card {
+/* ---------- 6. Növbə & Xəbərdarlıq Kartları ---------- */
+.shift-card {
   display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.shift-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
+}
+.shift-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shift-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--esas);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 15px;
+}
+.shift-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.shift-cell {
   padding: 10px 12px;
   border-radius: 8px;
-  min-height: 72px;
-  align-items: flex-start;
+  background: var(--kart-yumusaq);
+  border: 1px solid var(--xett);
 }
-.alert-card .chip {
-  flex: none;
+.shift-cell-k { font-size: 11.5px; color: var(--zeif); }
+.shift-cell-v { font-size: 13.5px; font-weight: 600; color: var(--metn); margin-top: 2px; }
+.staff-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.staff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--fon);
+  font-size: 12px;
+  font-weight: 500;
 }
-.alert-card .alert-body {
-  flex: 1;
-  min-width: 0;
-}
-.alert-card .alert-title {
-  font-weight: 700;
-  color: var(--metn);
-  margin: 0 0 2px;
-}
-.alert-card .alert-msg {
-  font-size: 13px;
-  color: var(--zeif);
-  margin: 0 0 4px;
-}
-.alert-card .alert-meta {
-  display: flex;
-  gap: 10px;
-  font-size: 11px;
-  color: var(--zeif);
-  flex-wrap: wrap;
-}
-.alert-high {
-  background: #fde3cc;
-  border-left: 4px solid var(--narinci-metn);
-}
-.alert-medium {
-  background: #dde9fa;
-  border-left: 4px solid var(--mavi-metn);
-}
+.staff-pill small { color: var(--zeif); font-size: 11px; }
 
-/* ---------- Boş və xəta ---------- */
-.empty-state {
-  padding: 24px;
-  text-align: center;
-  color: var(--zeif);
-  background: #f4f2ed;
-  border-radius: 8px;
+.alert-stack { display: flex; flex-direction: column; gap: 8px; }
+.alert-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--kart-yumusaq);
+  border: 1px solid var(--xett);
 }
-.empty-state .k {
-  font: 700 11px var(--sriftler);
-  text-transform: uppercase;
-  color: var(--etiket);
+.alert-row--high { border-left: 3px solid #dc2626; background: var(--qirmizi-fon); }
+.alert-row--medium { border-left: 3px solid #d97706; background: var(--narinci-fon); }
+.alert-row-body { flex: 1; min-width: 0; }
+.alert-row-title { font-size: 13.5px; font-weight: 600; color: var(--metn); }
+.alert-row-msg { font-size: 12.5px; color: var(--zeif); margin-top: 2px; }
+.alert-row-meta { font-size: 11.5px; color: var(--zeif); margin-top: 5px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- 7. Cədvəl (Lumora Top Pages) ---------- */
+.lum-table th.r, .lum-table td.r { text-align: right; }
+.mono-link {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--metn);
+  text-decoration: underline;
+  text-decoration-color: rgba(10, 10, 10, 0.22);
+  text-underline-offset: 4px;
+}
+.mono-link:hover { text-decoration-color: #0a0a0a; }
+.mono-code { font-family: var(--mono); font-size: 12.5px; color: var(--zeif); }
+
+.empty-box {
+  padding: 22px;
+  text-align: center;
+  border-radius: 10px;
+  background: var(--kart-yumusaq);
+  border: 1px dashed var(--sahe-xett);
+  color: var(--zeif);
+  font-size: 13px;
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 720px) {
-  .mezmun { padding: 14px; }
-  .idare-kpi { grid-template-columns: 1fr; }
-  .shift-card { grid-template-columns: 1fr; }
-  #cedvel-nasazliq .t { font-size: 12px; }
-  #cedvel-nasazliq .t th,
-  #cedvel-nasazliq .t td { padding: 6px 8px; }
-  #panel-dayanma-sañ {
-    display: block;
-    white-space: normal;
-    word-wrap: break-word;
-  }
+@media (max-width: 1120px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento-2-1, .ops-grid { grid-template-columns: 1fr; }
 }
-
-/* Planşetdə düymələr ən azı 48 px */
-@media (pointer: coarse) {
-  .btn { min-height: 48px; }
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .shift-grid { grid-template-columns: 1fr; }
 }

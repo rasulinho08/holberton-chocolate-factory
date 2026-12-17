@@ -30,7 +30,7 @@
   .detail-item .val { font-weight: 600; }
   .sub-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   .sub-table th, .sub-table td { padding: 6px 8px; border-bottom: 1px solid var(--xett-acig); text-align: left; font-size: 13px; }
-  .sub-table th { background: #f4f2ed; font-weight: 600; color: #55534e; }
+  .sub-table th { background: var(--kart-yumusaq); font-weight: 600; color: #55534e; }
   @media (max-width: 720px) {
     .shifts-toolbar { flex-direction: column; align-items: stretch; }
     .modal-card { margin: 16px; width: auto; }
@@ -79,10 +79,8 @@
       <option value="tehvilde">Təhvildə</option>
       <option value="bagli">Bağlı</option>
     </select>
-    <label class="sel" for="inp-date-from">Başlanğıc tarixi</label>
-    <input class="inp" id="inp-date-from" type="date">
-    <label class="sel" for="inp-date-to">Bitmə tarixi</label>
-    <input class="inp" id="inp-date-to" type="date">
+    <label class="ff-sah"><span class="sm mut">Başlanğıc tarixi</span><input class="inp" id="inp-date-from" type="date"></label>
+    <label class="ff-sah"><span class="sm mut">Bitmə tarixi</span><input class="inp" id="inp-date-to" type="date"></label>
     <button class="btn" id="btn-temizle">Sıfırla</button>
   </div>
 </div>

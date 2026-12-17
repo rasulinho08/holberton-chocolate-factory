@@ -182,6 +182,19 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.register_blueprint(alert_center_bp)
 
+    # AI Zavod Köməkçisi, Executive Xülasə, Avtomatik PDF Hesabat və Pitch Demo Switcher
+    from .ai_assistant import DEMO_ACCOUNTS, bp as ai_assistant_bp
+
+    app.register_blueprint(ai_assistant_bp)
+    # DEMO_MODE=1: production-da da 1-klik rol keçidi (yalnız hakaton/pitch üçün; real istifadədə söndürün)
+    app.jinja_env.globals["demo_mode"] = (not production) or os.environ.get("DEMO_MODE") == "1"
+    app.jinja_env.globals["demo_accounts"] = DEMO_ACCOUNTS
+
+    # KakaoOS: Canlı TV / rəqəmsal əkiz, proqnozlaşdırıcı servis, ⌘K axtarış, AI nasazlıq bildirişi
+    from .kakao import bp as kakao_bp
+
+    app.register_blueprint(kakao_bp)
+
     # D4: giriş və çıxış
     from .auth import bp as auth_bp
 
@@ -190,7 +203,27 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.route("/")
     @login_required
     def index():
-        return render_template("index.html")
+        stat = {"aciq_nasazliq": 0, "kritik_nasazliq": 0, "zona_sayi": 0, "qurgu_sayi": 0}
+        try:
+            conn = models.connect(app.config["DB_PATH"])
+            try:
+                stat["aciq_nasazliq"] = conn.execute(
+                    "SELECT COUNT(*) FROM faults WHERE status <> 'baglandi'"
+                ).fetchone()[0]
+                stat["kritik_nasazliq"] = conn.execute(
+                    """
+                    SELECT COUNT(*) FROM faults f
+                    JOIN equipment e ON e.tag = f.qurgu_tag
+                    WHERE f.status <> 'baglandi' AND e.kritiklik = 'A'
+                    """
+                ).fetchone()[0]
+                stat["zona_sayi"] = conn.execute("SELECT COUNT(*) FROM zones").fetchone()[0]
+                stat["qurgu_sayi"] = conn.execute("SELECT COUNT(*) FROM equipment").fetchone()[0]
+            finally:
+                conn.close()
+        except Exception:
+            pass
+        return render_template("index.html", stat=stat)
 
     @app.route("/healthz")
     def healthz():

@@ -42,10 +42,10 @@ button.tab.on { border-bottom-color: var(--esas); }
   .nz-cedvel .t td, .nz-cedvel .t th { font-size: 12px; padding: 6px 8px; }
 }
 .nz-cedvel tbody tr { cursor: pointer; }
-.nz-cedvel tbody tr:hover td { background: #faf8f4; }
+.nz-cedvel tbody tr:hover td { background: var(--kart-yumusaq); }
 .nz-cedvel td { vertical-align: top; }
 .nz-no { font-weight: 700; }
-.nz-cedvel tr.nz-dayanan td, .nz-cedvel tr.nz-dayanan:hover td { background: #fdf3f2; }
+.nz-cedvel tr.nz-dayanan td, .nz-cedvel tr.nz-dayanan:hover td { background: var(--qirmizi-fon); }
 .nz-cedvel tr.nz-bagli td { color: var(--zeif); }
 .nz-alt-setir { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; }
 
@@ -65,7 +65,7 @@ button.tab.on { border-bottom-color: var(--esas); }
 .planset .tile { min-height: 56px; font-size: 15px; }
 .nz-cek {
   display: flex; flex-direction: column; gap: 3px; padding: 10px 12px;
-  border: 1px solid #f0cfae; border-radius: 8px; background: #fff7ec;
+  border: 1px solid #f0cfae; border-radius: 8px; background: var(--narinci-fon);
 }
 .nz-gonder { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .nz-bosluq { flex: 1 1 auto; }
@@ -79,7 +79,7 @@ button.tab.on { border-bottom-color: var(--esas); }
 .nz-addimlar .st { min-width: 150px; }
 .dot.bitib { background: var(--tund); color: #fff; }
 .dot.indi { background: var(--esas); color: #fff; }
-.dot.gelir { background: #fff; color: var(--zeif); box-shadow: inset 0 0 0 1px var(--sahe-xett); }
+.dot.gelir { background: var(--kart); color: var(--zeif); box-shadow: inset 0 0 0 1px var(--sahe-xett); }
 .st[aria-current] b { color: var(--metn); }
 .nz-melumat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 720px) {

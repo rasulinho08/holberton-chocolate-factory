@@ -1,7 +1,4 @@
-{#- C7 · Giriş səhifəsi (EK01). Görünüş T5-dən, giriş məntiqi D4-dən (T4).
-    Forma eyni ünvana POST edir: sahələr "login" və "parol".
-    Xəta olanda:  render_template("login.html", xeta=True, login=daxil_edilen_login)
-    Mesaj həmişə ümumidir: hansı sahənin səhv olduğu deyilmir (deaktiv hesab üçün də). -#}
+{#- C7 · Giriş səhifəsi (EK01) — Lumora Minimalist Login Card. -#}
 {% extends "base.html" %}
 
 {% block title %}Giriş · {{ super() }}{% endblock %}
@@ -9,46 +6,180 @@
 {% block header %}{% endblock %}
 {% block bildirisler %}{% endblock %}
 
+{% block head %}
+<style>
+  .giris-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 410px;
+  }
+  .giris-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--kolge);
+    color: var(--zeif);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .parol-wrap { position: relative; }
+  .parol-wrap .inp { padding-right: 40px; }
+  .parol-eye {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--zeif);
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .parol-eye:hover { background: #f5f5f5; color: #0a0a0a; }
+  .demo-login-box {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--kolge);
+  }
+  .demo-login-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--zeif);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .demo-login-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .demo-login-pill {
+    padding: 7px 6px;
+    border: 1px solid var(--xett);
+    border-radius: 8px;
+    background: #fafafa;
+    color: #0a0a0a;
+    font: 500 12px var(--sriftler);
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .demo-login-pill:hover {
+    background: #09090b;
+    border-color: #09090b;
+    color: #fff;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="giris">
-  <form class="card giris-kart" method="post" novalidate>
-    <div class="giris-basliq">
-      <span class="logo logo--boyuk" aria-hidden="true">ŞZ</span>
+  <div class="giris-shell">
+    <div class="giris-badge">
+      <span class="ping-dot" aria-hidden="true"></span>
+      <span>KakaoOS · Ağıllı şokolad zavodu</span>
+    </div>
+
+    <form class="card giris-kart" method="post" novalidate>
+      <div class="giris-basliq">
+        <img class="logo--boyuk" aria-hidden="true" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" style="padding:0;background:none">
+        <div>
+          <h1>Platformaya giriş</h1>
+          <p class="mut">Növbə, nasazlıq, anbar və analitika</p>
+        </div>
+      </div>
+
+      {% include "_bildirisler.html" %}
+
+      {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+
       <div>
-        <h1>Şokolad zavodu</h1>
-        <p class="mut">Növbə, nasazlıq və anbar platforması</p>
+        <label class="lbl" for="login">İstifadəçi adı</label>
+        <input class="inp" id="login" name="login" value="{{ login|default('', true) }}" placeholder="məs. bas_muh1, oper_a1"
+               autocomplete="username" autocapitalize="none" spellcheck="false" required
+               {%- if not login %} autofocus{% endif %}
+               {%- if xeta %} aria-invalid="true" aria-describedby="giris-xeta"{% endif %}>
+      </div>
+
+      <div>
+        <label class="lbl" for="parol">Parol</label>
+        <div class="parol-wrap">
+          <input class="inp" id="parol" name="parol" type="password" placeholder="Parolunuzu daxil edin"
+                 autocomplete="current-password" required
+                 {%- if login %} autofocus{% endif %}
+                 {%- if xeta %} aria-invalid="true" aria-describedby="giris-xeta"{% endif %}>
+          <button class="parol-eye" type="button" id="toggle-parol" aria-label="Parolu göstər/gizlət" title="Parolu göstər">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      {% if xeta %}
+      <div class="bildiris bildiris--xeta" id="giris-xeta" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>İstifadəçi və ya parol səhvdir.</span>
+      </div>
+      {% endif %}
+
+      <button class="btn p lg genis" type="submit">Daxil ol</button>
+      <p class="sm mut merkez">Parolu unutmusunuz? Sistem administratoruna müraciət edin.</p>
+    </form>
+
+    {% if demo_mode and demo_accounts %}
+    <div class="demo-login-box">
+      <div class="demo-login-title">
+        <span>Pitch Demo · 1-klik giriş</span>
+        <span style="font-family:var(--mono);font-size:11px">parol: 123456</span>
+      </div>
+      <div class="demo-login-grid">
+        {% for acc in demo_accounts %}
+        <button type="button" class="demo-login-pill" data-demo-login="{{ acc.login }}">{{ acc.label }}</button>
+        {% endfor %}
       </div>
     </div>
-
-    {% include "_bildirisler.html" %}
-
-    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
-
-    <div>
-      <label class="lbl" for="login">İstifadəçi</label>
-      <input class="inp" id="login" name="login" value="{{ login|default('', true) }}" placeholder="məs. elvin.h"
-             autocomplete="username" autocapitalize="none" spellcheck="false" required
-             {%- if not login %} autofocus{% endif %}
-             {%- if xeta %} aria-invalid="true" aria-describedby="giris-xeta"{% endif %}>
-    </div>
-
-    <div>
-      <label class="lbl" for="parol">Parol</label>
-      <input class="inp" id="parol" name="parol" type="password" placeholder="Parol"
-             autocomplete="current-password" required
-             {%- if login %} autofocus{% endif %}
-             {%- if xeta %} aria-invalid="true" aria-describedby="giris-xeta"{% endif %}>
-    </div>
-
-    {% if xeta %}
-    <div class="bildiris bildiris--xeta" id="giris-xeta" role="alert">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-      <span>İstifadəçi və ya parol səhvdir.</span>
-    </div>
     {% endif %}
-
-    <button class="btn p lg genis" type="submit">Daxil ol</button>
-    <p class="sm mut merkez">Parolu unutmusunuz? Sistem administratoruna müraciət edin.</p>
-  </form>
+  </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var btn = document.getElementById("toggle-parol");
+    var inp = document.getElementById("parol");
+    if (!btn || !inp) return;
+    btn.addEventListener("click", function () {
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+  })();
+
+  // Pitch Demo 1-klik giriş
+  (function () {
+    var form = document.querySelector(".giris-kart");
+    var loginInp = document.getElementById("login");
+    var passInp = document.getElementById("parol");
+    if (!form || !loginInp || !passInp) return;
+    document.querySelectorAll("[data-demo-login]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        loginInp.value = btn.getAttribute("data-demo-login");
+        passInp.value = "123456";
+        form.submit();
+      });
+    });
+  })();
+</script>
 {% endblock %}

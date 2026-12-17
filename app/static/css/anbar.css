@@ -28,20 +28,20 @@
 .an-suzgec .sel { max-width: 260px; }
 .an-yoxla {
   display: inline-flex; align-items: center; gap: 8px; min-height: var(--duyme); padding: 0 12px;
-  border: 1px solid var(--sahe-xett); border-radius: 8px; background: #fff; cursor: pointer;
+  border: 1px solid var(--sahe-xett); border-radius: 8px; background: var(--kart); cursor: pointer;
 }
 .an-vaxt-etiket { display: inline-flex; align-items: center; gap: 6px; color: var(--zeif); font-size: 13px; }
 .inp.an-vaxt-sahe { width: auto; }
 .inp.an-tarix { width: auto; }
 .an-cedvel { padding: 0; overflow-x: auto; }
 .an-cedvel-ic { overflow-x: auto; }
-.an-cedvel tr.an-asagi td { background: #fdf3f2; }
+.an-cedvel tr.an-asagi td { background: var(--qirmizi-fon); }
 .an-kod { font-weight: 700; color: var(--metn); }
 .an-alt-setir { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--zeif); font-size: 13px; }
 .an-hereketler td { vertical-align: top; }
 .an-vaxt { white-space: nowrap; }
 .an-qeyd { max-width: 260px; color: var(--zeif); }
-.an-hereketler tr.an-vurgu td { background: #fff7ec; }
+.an-hereketler tr.an-vurgu td { background: var(--narinci-fon); }
 
 /* ---------- EK08 · Hərəkət ---------- */
 .an-tablar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--xett); }
@@ -59,7 +59,7 @@ button.tab.on { border-bottom-color: var(--esas); }
 .inp.an-miqdar { width: 110px; }
 .an-miqdar-setir { align-items: flex-end; gap: 16px; }
 .an-qaliq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding-bottom: 10px; }
-.an-sabit { display: block; padding: 8px 10px; border-radius: 8px; background: #f4f2ed; }
+.an-sabit { display: block; padding: 8px 10px; border-radius: 8px; background: var(--kart-yumusaq); }
 .an-ipucu { margin: 0; }
 .an-kod-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .an-kodlar { display: flex; flex-direction: column; gap: 10px; }
@@ -83,7 +83,7 @@ button.tab.on { border-bottom-color: var(--esas); }
 
 @media print {
   .hd, .kecid, .an-duymeler, .an-tablar, .mesajlar, .btn, .an-link { display: none !important; }
-  body { background: #fff; }
+  body { background: var(--kart); }
   .card { border-color: #bbb; break-inside: avoid; }
   .an-cedvel, .an-cedvel-ic { overflow: visible; }
 }

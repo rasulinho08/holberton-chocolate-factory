@@ -1,0 +1,8 @@
+.venv
+.git
+tests
+instance
+docs/ekranlar
+docs/f3_sekiller
+**/__pycache__
+*.pyc

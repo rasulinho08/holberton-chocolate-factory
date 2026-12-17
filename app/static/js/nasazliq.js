@@ -225,9 +225,10 @@
       zona: ilkin.zona || "",
       qurgu: ilkin.qurgu || "",
       komponent: ilkin.komponent, // undefined: seçilməyib · null: “Bilmirəm” · tag
-      nov: "",
-      dayanma: null,
+      nov: ilkin.nov || "",
+      dayanma: typeof ilkin.dayanma === "boolean" ? ilkin.dayanma : null,
     };
+    if (ilkin.ai) mesaj("ugur", "✦ AI formu sizin üçün doldurdu. Yoxlayın, lazım olsa düzəldin və “Göndər”-ə basın.");
     // Operatorun postunun zonası əvvəlcədən seçilir (EK06-A)
     const zonalar = qurgusuOlanZonalar();
     if (!s.zona && !cek && ROL === "OPER" && M.postlar.length) {

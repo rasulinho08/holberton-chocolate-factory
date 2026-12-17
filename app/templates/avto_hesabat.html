@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+{% block title %}Avtomatik Zavod Hesabatı · Şokolad zavodu{% endblock %}
+
+{% block head %}
+<style>
+  .rep-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .rep-paper {
+    background: #fff;
+    border-radius: 14px;
+    padding: 32px 36px;
+    box-shadow: var(--kolge);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .rep-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #09090b;
+  }
+  .rep-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rep-brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #09090b;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .rep-brand h1 { font-size: 20px; font-weight: 700; }
+  .rep-brand p { font-size: 13px; color: var(--zeif); margin-top: 2px; }
+  .rep-meta {
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--zeif);
+    line-height: 1.55;
+  }
+  .rep-meta strong { color: #0a0a0a; }
+
+  .rep-ai-box {
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #fafafa;
+    border: 1px solid var(--xett);
+    border-left: 4px solid #09090b;
+  }
+  .rep-ai-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .rep-ai-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #09090b;
+  }
+  .rep-headline {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #0a0a0a;
+    margin-bottom: 10px;
+  }
+  .rep-bullets {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13.5px;
+    color: #262626;
+  }
+  .rep-recs {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--sahe-xett);
+  }
+  .rep-recs-k { font-size: 12px; font-weight: 600; color: #0a0a0a; margin-bottom: 6px; }
+  .rep-recs ul { margin: 0; padding-left: 18px; font-size: 13px; color: #262626; display: flex; flex-direction: column; gap: 4px; }
+
+  .rep-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rep-kpi {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--xett);
+    background: #fafafa;
+  }
+  .rep-kpi-k { font-size: 11.5px; color: var(--zeif); }
+  .rep-kpi-v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; color: #0a0a0a; }
+
+  .rep-sec h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #0a0a0a;
+  }
+  .rep-sign {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--xett);
+    font-size: 12.5px;
+    color: var(--zeif);
+  }
+
+  @media (max-width: 840px) {
+    .rep-paper { padding: 20px; }
+    .rep-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rep-meta { text-align: left; }
+  }
+
+  @media print {
+    body { background: #fff !important; }
+    .app-side, .app-topbar, .rep-toolbar, .ai-chat-fab, .ai-chat-panel { display: none !important; }
+    .app-main-col { border: none !important; background: #fff !important; }
+    .mezmun { max-width: none !important; padding: 0 !important; }
+    .rep-paper { box-shadow: none !important; padding: 0 !important; }
+    .rep-sec, .rep-ai-box { break-inside: avoid; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rep-toolbar">
+  <div>
+    <h1>Avtomatik Zavod Hesabatı</h1>
+    <p class="mut sm">Canlı verilənlər bazasından avtomatik yaradılıb · PDF formatında saxlamağa hazırdır</p>
+  </div>
+  <div class="setir" style="gap:8px">
+    <a class="btn" href="{{ '/idare' if current_user.vezife_kodu in ['BAS_MUH','NOV_REIS'] else '/' }}">← Geri qayıt</a>
+    <button type="button" class="btn p" onclick="window.print()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+      <span>PDF kimi saxla / Çap et</span>
+    </button>
+  </div>
+</div>
+
+<article class="rep-paper">
+  <header class="rep-header">
+    <div class="rep-brand">
+      <img class="rep-brand-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" style="padding:0;background:none">
+      <div>
+        <h1>Şokolad Zavodu — Gündəlik Əməliyyat Hesabatı</h1>
+        <p>Holberton Smart Factory OS · Avtomatik Analitik Xülasə</p>
+      </div>
+    </div>
+    <div class="rep-meta">
+      <div><strong>Tarix:</strong> {{ data.checked_at[:19]|replace('T', ' ') }} (AZT)</div>
+      <div><strong>Hazırlayan:</strong> {{ current_user.ad }} ({{ rol_adi_full }})</div>
+      <div><strong>Sağlamlıq Skoru:</strong> {{ data.health_score.score }}/100 · {{ data.health_score.label }}</div>
+    </div>
+  </header>
+
+  <!-- AI Executive Summary -->
+  <section class="rep-ai-box">
+    <div class="rep-ai-head">
+      <span class="rep-ai-title">✦ AI Executive Xülasə</span>
+      <span class="chip c-d">Avtomatik analiz</span>
+    </div>
+    <p class="rep-headline">{{ ai_summary.headline }}</p>
+    <ul class="rep-bullets">
+      {% for b in ai_summary.bullets %}
+        <li><strong>{{ b.title }}:</strong> {{ b.text }}</li>
+      {% endfor %}
+    </ul>
+    {% if ai_summary.recommendations %}
+    <div class="rep-recs">
+      <div class="rep-recs-k">Tövsiyə olunan növbəti addımlar:</div>
+      <ul>
+        {% for rec in ai_summary.recommendations %}
+          <li>{{ rec }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- KPI Zolağı -->
+  <div class="rep-kpi-row">
+    <div class="rep-kpi">
+      <div class="rep-kpi-k">Sağlamlıq skoru</div>
+      <div class="rep-kpi-v">{{ data.health_score.score }}/100</div>
+    </div>
+    <div class="rep-kpi">
+      <div class="rep-kpi-k">Növbədə heyət</div>
+      <div class="rep-kpi-v">{{ data.summary.on_duty_staff_count }} / {{ data.summary.scheduled_staff_count }}</div>
+    </div>
+    <div class="rep-kpi">
+      <div class="rep-kpi-k">Açıq / Kritik (A)</div>
+      <div class="rep-kpi-v">{{ data.summary.open_fault_count }} / {{ data.summary.critical_fault_count }}</div>
+    </div>
+    <div class="rep-kpi">
+      <div class="rep-kpi-k">24s dayanma</div>
+      <div class="rep-kpi-v">{{ data.health_score.downtime_minutes_24h }} dəq</div>
+    </div>
+    <div class="rep-kpi">
+      <div class="rep-kpi-k">Ümumi istehsal</div>
+      <div class="rep-kpi-v">{{ data.production_summary.total_kg|int }} kq</div>
+    </div>
+  </div>
+
+  <!-- Şokolad İstehsalı Bölgüsü -->
+  <section class="rep-sec">
+    <h2>1. Şokolad İstehsalatı Bölgüsü</h2>
+    <table class="t">
+      <thead>
+        <tr>
+          <th>Məhsul növü</th>
+          <th class="n">Həcm (kq)</th>
+          <th class="n">Pay (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in data.production_summary.by_product %}
+        <tr>
+          <td>{{ p.label }}</td>
+          <td class="n">{{ p.kg }}</td>
+          <td class="n">{{ p.share_pct }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Açıq Nasazlıqlar -->
+  <section class="rep-sec">
+    <h2>2. Açıq Nasazlıqlar ({{ data.open_faults|length }})</h2>
+    {% if data.open_faults %}
+    <table class="t">
+      <thead>
+        <tr>
+          <th>Kritiklik</th>
+          <th>Qurğu</th>
+          <th>Zona</th>
+          <th>Avadanlıq / Növ</th>
+          <th>Status</th>
+          <th>Cavabdeh</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in data.open_faults %}
+        <tr>
+          <td><strong>{{ f.criticality }}</strong></td>
+          <td style="font-family:var(--mono)">{{ f.equipment_tag }}</td>
+          <td>{{ f.zone_code }}</td>
+          <td>{{ f.equipment_name }} · {{ f.fault_type_name }}</td>
+          <td>{{ f.status_label }}</td>
+          <td>{{ f.assigned_to or 'Təyin edilməyib' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="mut sm">Hazırda açıq nasazlıq yoxdur.</p>
+    {% endif %}
+  </section>
+
+  <!-- Aşağı Anbar Qalıqları -->
+  {% if data.low_stock %}
+  <section class="rep-sec">
+    <h2>3. Minimum Həddən Aşağı Ehtiyat Hissələri ({{ data.low_stock|length }})</h2>
+    <table class="t">
+      <thead>
+        <tr>
+          <th>Kod</th>
+          <th>Ehtiyat hissəsi</th>
+          <th class="n">Cari qalıq</th>
+          <th class="n">Minimum hədd</th>
+          <th>Vahid</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in data.low_stock %}
+        <tr>
+          <td style="font-family:var(--mono)">{{ s.code }}</td>
+          <td>{{ s.name }}</td>
+          <td class="n" style="color:var(--qirmizi);font-weight:600">{{ s.balance }}</td>
+          <td class="n">{{ s.minimum }}</td>
+          <td>{{ s.unit }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <!-- Aktiv Xəbərdarlıqlar -->
+  {% if data.alerts %}
+  <section class="rep-sec">
+    <h2>4. Qayda Əsaslı Xəbərdarlıqlar (F2 · {{ data.alerts|length }})</h2>
+    <table class="t">
+      <thead>
+        <tr>
+          <th>Prioritet</th>
+          <th>Başlıq</th>
+          <th>Təsvir</th>
+          <th>Obyekt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in data.alerts %}
+        <tr>
+          <td>{{ 'Yüksək' if a.severity == 'high' else 'Orta' }}</td>
+          <td><strong>{{ a.title }}</strong></td>
+          <td>{{ a.message }}</td>
+          <td style="font-family:var(--mono)">{{ a.entity_id or '–' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <footer class="rep-sign">
+    <div>Avtomatik generasiya: <strong>Şokolad Zavodu Smart Factory OS</strong></div>
+    <div style="text-align:right">Təsdiq: ___________________________</div>
+  </footer>
+</article>
+{% endblock %}

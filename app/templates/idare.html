@@ -1,105 +1,265 @@
 {% extends "base.html" %}
-{#- F4 · İdarə paneli (baş mühəndis). Məlumatı app/idare.py / /api/dashboard verir. -#}
+{#- F4 · İdarə paneli — Lumora Minimalist Analytics Overview. -#}
 {% block title %}İdarə paneli · {{ super() }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/idare.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="setir idare-ust">
-  <h1>İdarə paneli</h1>
-  <p class="mut">Zavodun cari əməliyyat vəziyyəti.</p>
+<!-- Başlıq sətri (Lumora Overview header) -->
+<div class="ov-head">
+  <div class="ov-head-left">
+    <div class="ov-title-row">
+      <h1>İdarə paneli</h1>
+      <span class="ov-live-badge" id="health-pill" data-status="optimal">
+        <span class="ping-dot" aria-hidden="true"></span>
+        <span id="health-pill-text">Sağlamlıq: –/100</span>
+      </span>
+    </div>
+    <p class="ov-sub">
+      Şokolad zavodu · Son 24 saat · <span id="idare-checked-at">Yenilənir…</span>
+    </p>
+  </div>
+  <div class="ov-head-actions">
+    <button type="button" class="btn" id="btn-idare-refresh">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      <span>Yenilə</span>
+    </button>
+    <a class="btn" href="{{ url_for('plan.plan') }}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span>Zavod planı</span>
+    </a>
+    <a class="btn p" href="/hesabat/avto">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+      <span>Avto Hesabat (PDF)</span>
+    </a>
+  </div>
 </div>
 
 <!-- Xəta və yüklənmə statusu -->
 <div id="idare-xeta" class="bildiris bildiris--xeta" style="display:none;" role="alert"></div>
 <div id="idare-yuklenir" class="bildiris bildiris--info" role="status">Məlumatlar yüklənir…</div>
 
-<!-- KPI kartları -->
-<div class="izgara idare-kpi">
-  <div class="card kpi">
-    <span class="k">Növbədə iştirakı qeydə alınmış heyət</span>
-    <p class="mz" id="kpi-staff">–</p>
+<!-- 4 Sparkline KPI Kartı (Lumora üslubu) -->
+<div class="kpi-grid">
+  <div class="kpi-box">
+    <div class="kpi-box-head">
+      <p class="kpi-box-label">Növbədə heyət</p>
+      <span class="kpi-box-ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
+      </span>
+    </div>
+    <div class="kpi-box-mid">
+      <p class="kpi-box-num" id="kpi-staff">–</p>
+      <svg class="kpi-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 24 L14 21 L28 22 L42 17 L57 18 L71 13 L85 14 L100 10" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+    <p class="kpi-box-foot">
+      <span class="delta-pill delta-pill--ok" id="kpi-staff-badge">Aktiv</span>
+      <span id="kpi-staff-sub">qeydə alınmış işçi</span>
+    </p>
   </div>
-  <div class="card kpi">
-    <span class="k">Açıq nasazlıqlar</span>
-    <p class="mz" id="kpi-faults">–</p>
+
+  <div class="kpi-box">
+    <div class="kpi-box-head">
+      <p class="kpi-box-label">Açıq nasazlıqlar</p>
+      <span class="kpi-box-ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </span>
+    </div>
+    <div class="kpi-box-mid">
+      <p class="kpi-box-num" id="kpi-faults">–</p>
+      <svg class="kpi-spark" id="spark-faults" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 16 L16 14 L33 19 L50 15 L66 12 L83 18 L100 14" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+    <p class="kpi-box-foot">
+      <span class="delta-pill delta-pill--warn" id="kpi-crit-pill">A sinfi: <strong id="kpi-critical">0</strong></span>
+      <span>kritik prioritet</span>
+    </p>
   </div>
-  <div class="card kpi">
-    <span class="k">A kateqoriyalı kritik nasazlıqlar</span>
-    <p class="mz" id="kpi-critical">–</p>
+
+  <div class="kpi-box">
+    <div class="kpi-box-head">
+      <p class="kpi-box-label">Aşağı anbar qalığı</p>
+      <span class="kpi-box-ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      </span>
+    </div>
+    <div class="kpi-box-mid">
+      <p class="kpi-box-num" id="kpi-lowstock">–</p>
+      <svg class="kpi-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 10 L16 12 L33 15 L50 14 L66 19 L83 18 L100 22" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+    <p class="kpi-box-foot">
+      <span class="delta-pill delta-pill--neutral" id="kpi-stock-pill">Minimum hədd</span>
+      <span>ehtiyat hissəsi</span>
+    </p>
   </div>
-  <div class="card kpi">
-    <span class="k">Minimumdan aşağı anbar qalıqları</span>
-    <p class="mz" id="kpi-lowstock">–</p>
-  </div>
-  <div class="card kpi">
-    <span class="k">Aktiv xəbərdarlıqlar</span>
-    <p class="mz" id="kpi-alerts">–</p>
+
+  <div class="kpi-box">
+    <div class="kpi-box-head">
+      <p class="kpi-box-label">Aktiv xəbərdarlıq</p>
+      <span class="kpi-box-ico" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+      </span>
+    </div>
+    <div class="kpi-box-mid">
+      <p class="kpi-box-num" id="kpi-alerts">–</p>
+      <svg class="kpi-spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 22 L16 20 L33 16 L50 18 L66 13 L83 15 L100 11" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+    <p class="kpi-box-foot">
+      <span class="delta-pill delta-pill--neutral" id="kpi-down-pill">24s: 0 dəq</span>
+      <span>qayda əsaslı (F2)</span>
+    </p>
   </div>
 </div>
 
-<!-- Cari növbə paneli -->
-<section class="card" id="panel-novbe">
-  <div class="setir idare-panel-basliq">
-    <h2>Cari növbə</h2>
-    <div class="mut" id="panel-novbe-sync">–</div>
+<!-- AI Executive Gündəlik Xülasə Kartı -->
+<section class="ai-exec-card" id="panel-ai-summary" aria-labelledby="ai-exec-title">
+  <div class="ai-exec-head">
+    <div class="ai-exec-brand">
+      <span class="ai-spark-ico" aria-hidden="true">✦</span>
+      <div>
+        <h2 id="ai-exec-title">AI Gündəlik Xülasə və Tövsiyələr</h2>
+        <p class="panel-sub" id="ai-exec-headline">Canlı zavod məlumatları analiz olunur…</p>
+      </div>
+    </div>
+    <div class="setir" style="gap:8px">
+      <button type="button" class="btn s" id="btn-ai-refresh">Yenidən analiz et</button>
+      <a class="btn s p" href="/hesabat/avto">Tam hesabat →</a>
+    </div>
   </div>
-  <div id="panel-novbe-content">
-    <p class="mut">Aktiv növbə yoxdur.</p>
-  </div>
+  <div class="ai-exec-grid" id="ai-exec-bullets"></div>
+  <div class="ai-exec-recs" id="ai-exec-recs"></div>
 </section>
 
-<!-- Açıq nasazlıqlar cədvəli -->
-<section class="card" id="panel-nasazliq">
-  <div class="setir idare-panel-basliq">
-    <h2>Açıq nasazlıqlar</h2>
-    <a class="btn s" href="/nasazliq">Bütün nasazlıqlar</a>
-  </div>
+<!-- KakaoOS: proqnozlaşdırıcı texniki xidmət -->
+<section class="panel-card pm-card" id="pm-kart" data-limit="6" hidden></section>
+
+<!-- 2:1 Analitika Grid (Lumora Area Chart + Top Ranked Bars) -->
+<div class="bento-2-1">
+  <!-- İnteraktiv Trend Qrafiki -->
+  <section class="panel-card" aria-labelledby="chart-title">
+    <header class="panel-head">
+      <div>
+        <h2 id="chart-title">İstehsalat trendi</h2>
+        <p class="panel-sub" id="chart-summary">Məlumatlar yüklənir…</p>
+      </div>
+      <div class="range-group" id="chart-range" role="radiogroup" aria-label="Dövr seçimi">
+        <button type="button" role="radio" aria-checked="true" data-range="7">7 gün</button>
+        <button type="button" role="radio" aria-checked="false" data-range="14">14 gün</button>
+        <button type="button" role="radio" aria-checked="false" data-range="30">30 gün</button>
+      </div>
+    </header>
+
+    <ul class="chart-legend" aria-label="İzah">
+      <li><span class="leg-solid"></span>Bu dövr (kq)</li>
+      <li><span class="leg-dashed"></span>Əvvəlki / Orta</li>
+    </ul>
+
+    <div class="chart-figure">
+      <div class="chart-plot" id="trend-plot">
+        <div class="chart-yaxis" id="trend-yaxis" aria-hidden="true"></div>
+        <svg class="chart-grid-svg" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0H600M0 40H600M0 80H600M0 120H600M0 160H600" fill="none" stroke="#e5e5e5" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+          <path d="M0 200H600" stroke="#d4d4d4" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <svg class="chart-data-svg" id="trend-svg" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <!-- İnteraktiv crosshair & tooltip -->
+        <div class="chart-cross" id="trend-cross" hidden></div>
+        <span class="chart-dot chart-dot--prev" id="trend-dot-prev" hidden></span>
+        <span class="chart-dot chart-dot--now" id="trend-dot-now" hidden></span>
+        <div class="chart-tip" id="trend-tip" hidden>
+          <p class="tip-date" id="tip-date">–</p>
+          <p class="tip-row"><span class="leg-solid"></span>İstehsal<strong id="tip-now">0 kq</strong></p>
+          <p class="tip-row"><span class="leg-dashed"></span>Orta/Əvvəlki<span id="tip-prev">0 kq</span></p>
+          <p class="tip-foot" id="tip-faults">Nasazlıq: 0</p>
+        </div>
+      </div>
+      <div class="chart-xaxis" id="trend-xaxis" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- Zonalar / Şokolad növləri Ranked Bar Kartı (Lumora Top Sources üslubu) -->
+  <section class="panel-card" id="panel-dayanma" aria-labelledby="sources-title">
+    <header class="panel-head">
+      <div>
+        <h2 id="sources-title">Zonalar üzrə dayanma</h2>
+        <p class="panel-sub" id="panel-dayanma-sañ">Son 24 saat üzrə bölgü</p>
+      </div>
+      <div class="range-group" id="rank-mode" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-mode="zones">Zonalar</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="products">Şokolad</button>
+      </div>
+    </header>
+    <ul class="rank-list" id="panel-dayanma-content">
+      <!-- JS doldurur -->
+    </ul>
+  </section>
+</div>
+
+<!-- Əməliyyat Sətiri: Cari Növbə + Aktiv Xəbərdarlıqlar -->
+<div class="ops-grid">
+  <section class="panel-card" id="panel-novbe">
+    <header class="panel-head">
+      <div>
+        <h2>Cari növbə</h2>
+        <p class="panel-sub" id="panel-novbe-sync">Faktiki qeydə alınmış heyət</p>
+      </div>
+      <a class="panel-link" href="/novbe/qebul">Keçid</a>
+    </header>
+    <div class="panel-body" id="panel-novbe-content">
+      <p class="mut sm">Aktiv növbə yoxdur.</p>
+    </div>
+  </section>
+
+  <section class="panel-card" id="panel-xebedarliglar">
+    <header class="panel-head">
+      <div>
+        <h2>Aktiv xəbərdarlıqlar</h2>
+        <p class="panel-sub">Təkrarlanan nasazlıq, aşağı qalıq və gecikmə</p>
+      </div>
+      <a class="panel-link" href="/monitor/alerts">Hamısı</a>
+    </header>
+    <div class="panel-body alert-stack" id="panel-xebedarliglar-content">
+      <!-- JS doldurur -->
+    </div>
+  </section>
+</div>
+
+<!-- Açıq Nasazlıqlar Cədvəli (Lumora Top Pages Table üslubu) -->
+<section class="panel-card panel-card--table" id="panel-nasazliq">
+  <header class="panel-head panel-head--table">
+    <div>
+      <h2>Açıq nasazlıqlar</h2>
+      <p class="panel-sub">Kritikliyə (A → B → C) görə sıralanmış aktiv texniki işlər</p>
+    </div>
+    <a class="panel-link" href="/nasazliq">Hamısına bax</a>
+  </header>
   <div class="cedvel-qutu">
-    <table class="t" id="cedvel-nasazliq">
+    <table class="t lum-table" id="cedvel-nasazliq">
       <thead>
         <tr>
-          <th>Kritiklik</th>
           <th>Qurğu</th>
           <th>Zona</th>
           <th>Nasazlıq</th>
+          <th>Kritiklik</th>
           <th>Status</th>
           <th>Cavabdeh</th>
-          <th>Açılma vaxtı</th>
-          <th>Keçid</th>
+          <th class="r">Açılma</th>
+          <th class="r">Keçid</th>
         </tr>
       </thead>
       <tbody id="cedvel-nasazliq-body"></tbody>
     </table>
   </div>
 </section>
-
-<!-- Zonalar üzrə dayanma -->
-<section class="card" id="panel-dayanma">
-  <div class="setir idare-panel-basliq">
-    <h2>Zonalar üzrə dayanma</h2>
-    <span class="mut" id="panel-dayanma-sañ">Son 24 saat</span>
-  </div>
-  <div class="izgara" id="panel-dayanma-content">
-    <!-- JS-dən doldurulur -->
-  </div>
-</section>
-
-<!-- Aktiv xəbərdarlıqlar (F2) -->
-<section class="card" id="panel-xebedarliglar">
-  <div class="setir idare-panel-basliq">
-    <h2>Aktiv xəbərdarlıqlar</h2>
-  </div>
-  <div class="izgara" id="panel-xebedarliglar-content">
-    <!-- JS-dən doldurulur -->
-  </div>
-</section>
-
-<!-- Zavod planına keçid -->
-<div class="setir idare-ust">
-  <a class="btn" href="{{ url_for('plan.plan') }}">Zavod planına keç →</a>
-</div>
 {% endblock %}
 
 {% block scripts %}
