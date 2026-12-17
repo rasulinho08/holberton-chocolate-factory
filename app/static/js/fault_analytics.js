@@ -73,33 +73,29 @@
     }
   }
 
-  function renderStatusTable(items) {
-    // Just display as simple summary
-    const container = document.getElementById("status-chart");
+  // Donut qrafiklər (ks-anim.js → window.ksDonut); yoxdursa sadə siyahı
+  const STATUS_AD = { aciq: ["Açıq", "#E5484D"], icrada: ["İcrada", "#E39B2B"], qebul: ["Qəbul edilib", "#3B82F6"], baglandi: ["Bağlandı", "#22A05A"] };
+  const KRIT_AD = { A: ["A — kritik", "#8C3B0F"], B: ["B — orta", "#D4913A"], C: ["C — aşağı", "#E9C9A0"] };
+
+  function donutVe(containerId, items, xerite, merkez) {
+    const container = document.getElementById(containerId);
     if (!container) return;
-    container.replaceChildren(
-      ...items.map((i) => el("div", { class: "sub-table", style: "display:flex;justify-content:space-between;padding:4px 0;" },
-        el("span", null, i.status),
-        el("span", { class: "n" }, String(i.count))
-      ))
-    );
-    if (items.length === 0) {
-      container.replaceChildren(mut("Məlumat yoxdur."));
-    }
+    const data = items.map((i) => {
+      const [label, color] = xerite[i.key] || [i.key, "#a8907f"];
+      return { label, color, value: i.count };
+    });
+    if (window.ksDonut) { window.ksDonut(container, data, merkez); return; }
+    container.replaceChildren(...data.map((d) => el("div", { style: "display:flex;justify-content:space-between;padding:4px 0;" },
+      el("span", null, d.label), el("span", { class: "n" }, String(d.value)))));
+    if (!data.length) container.replaceChildren(mut("Məlumat yoxdur."));
+  }
+
+  function renderStatusTable(items) {
+    donutVe("status-chart", items.map((i) => ({ key: i.status, count: i.count })), STATUS_AD, "nasazlıq");
   }
 
   function renderCriticalityTable(items) {
-    const container = document.getElementById("criticality-chart");
-    if (!container) return;
-    container.replaceChildren(
-      ...items.map((i) => el("div", { class: "sub-table", style: "display:flex;justify-content:space-between;padding:4px 0;" },
-        el("span", null, i.kritiklik || "C"),
-        el("span", { class: "n" }, String(i.count))
-      ))
-    );
-    if (items.length === 0) {
-      container.replaceChildren(mut("Məlumat yoxdur."));
-    }
+    donutVe("criticality-chart", items.map((i) => ({ key: i.kritiklik || "C", count: i.count })), KRIT_AD, "nasazlıq");
   }
 
   function renderRepeatingTable(items) {
