@@ -137,7 +137,7 @@ def predict_maintenance(conn, now=None, limit=8):
         else:
             seviyye, tovsiye = "asagi", "Normal rejim"
         if hazir is False:
-            tovsiye += " · ehtiyat hissəni əvvəlcədən sifariş edin"
+            tovsiye += " · ehtiyat hissəsini əvvəlcədən sifariş edin"
 
         netice.append({
             "tag": tag, "ad": f0["ad"], "zona": f0["zona_kodu"], "kritiklik": f0["kritiklik"],

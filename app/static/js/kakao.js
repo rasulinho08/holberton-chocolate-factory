@@ -48,7 +48,7 @@
       { grp: "Əmrlər", ic: "＋", ad: "Yeni nasazlıq (forma)", alt: "/nasazliq/yeni", url: "/nasazliq/yeni" },
       { grp: "Əmrlər", ic: "📄", ad: "Avto hesabat (PDF)", alt: "/hesabat/avto", url: "/hesabat/avto" },
       { grp: "Əmrlər", ic: "🌓", ad: "İşıqlı / qaranlıq rejim", alt: "tema", run: temaDeyis },
-      { grp: "Əmrlər", ic: "✦", ad: "AI köməkçini aç", alt: "AI", run: function () { window.KakaoChat && window.KakaoChat.ac(); } },
+      { grp: "Əmrlər", ic: "✦", ad: "Köməkçini aç", alt: "AI", run: function () { window.KakaoChat && window.KakaoChat.ac(); } },
     ];
     var items = [], sel = 0, tmr = null, seq = 0;
 
@@ -83,7 +83,7 @@
       var n = q.toLowerCase();
       var lokal = emrler.concat(sabit).filter(function (x) { return !n || x.ad.toLowerCase().indexOf(n) >= 0 || (x.alt || "").toLowerCase().indexOf(n) >= 0; });
       sel = 0;
-      var ai = q.length > 2 ? [{ grp: "AI", ic: "✦", ad: "AI-dan soruş: “" + q + "”", alt: "Enter", run: function () { window.KakaoChat && window.KakaoChat.sorus(q); } }] : [];
+      var ai = q.length > 2 ? [{ grp: "AI", ic: "✦", ad: "Köməkçidən soruş: “" + q + "”", alt: "Enter", run: function () { window.KakaoChat && window.KakaoChat.sorus(q); } }] : [];
       cek(lokal.slice(0, 9).concat(ai));
       clearTimeout(tmr);
       if (q.length < 2) return;
@@ -213,7 +213,7 @@
           sat("Komponent", d.komponent ? esc(d.komponent.ad) : "", "bilinmir") +
           sat("Nasazlıq növü", d.nov ? esc(d.nov.kateqoriya) + " → " + esc(d.nov.ad) : "") +
           sat("Kimə gedəcək", d.nov ? esc(d.nov.kime) : "") +
-          sat("Xətt dayanıb?", d.dayanma === true ? '<span style="color:var(--qirmizi)">Hə — dayanma</span>' : d.dayanma === false ? "Yox" : "") +
+          sat("Xətt dayanıb?", d.dayanma === true ? '<span style="color:var(--qirmizi)">Bəli, dayanıb</span>' : d.dayanma === false ? "Yox" : "") +
           (d.foto_musahide ? sat("Fotoda", esc(d.foto_musahide)) : "") +
           '<p class="sm mut vf-izah">' + esc(d.izah || "") + "</p>" +
           '<a class="btn p lg genis" href="' + esc(d.form_url) + '">Formu doldur və yoxla →</a></div>';
@@ -254,14 +254,14 @@
           var c = 2 * Math.PI * 22, off = c * (1 - x.risk / 100);
           var eta = x.qalan_gun <= 0 ? '<b style="color:#ef4444">gecikib</b> — indi yoxlayın' :
             x.qalan_gun < 1 ? "<b>~" + Math.round(x.qalan_gun * 24) + " saat</b> ərzində" : "<b>~" + x.qalan_gun.toFixed(1) + " gün</b> ərzində";
-          var hisse = x.ehtiyat_hazir === false ? ' · <span style="color:#ef4444">ehtiyat hissə yoxdur!</span>' : x.ehtiyat_hazir ? " · ehtiyat hissə hazırdır ✓" : "";
+          var hisse = x.ehtiyat_hazir === false ? ' · <span style="color:#ef4444">ehtiyat hissəsi yoxdur!</span>' : x.ehtiyat_hazir ? " · ehtiyat hissəsi hazırdır ✓" : "";
           return '<div class="pm-it ' + esc(x.seviyye) + '"><div class="pm-top">' +
             '<svg class="pm-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--xett)" stroke-width="5"/>' +
             '<circle cx="27" cy="27" r="22" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '" transform="rotate(-90 27 27)"/>' +
             '<text x="27" y="32" text-anchor="middle">' + x.risk + "</text></svg>" +
             '<div class="pm-ad"><code>' + esc(x.tag) + " · " + esc(x.kritiklik) + " sinfi</code>" + esc(x.ad) + "</div></div>" +
             '<div class="pm-eta">Növbəti nasazlıq: ' + eta + "</div>" +
-            '<div class="pm-meta">' + x.nasazliq_sayi + " nasazlıq · MTBF " + x.mtbf_gun + " gün · 7 gün ehtimalı " + x.ehtimal_7g + "% · tipik: " + esc(x.tipik_nasazliq) + hisse + "</div>" +
+            '<div class="pm-meta">' + x.nasazliq_sayi + " nasazlıq · MTBF " + x.mtbf_gun + " gün · 7 günlük ehtimal " + x.ehtimal_7g + "% · tipik: " + esc(x.tipik_nasazliq) + hisse + "</div>" +
             '<div class="pm-rec">→ ' + esc(x.tovsiye) + "</div>" +
             '<div class="pm-act"><a class="btn s" href="/struktur?q=' + encodeURIComponent(x.tag) + '">Pasport</a>' +
             '<a class="btn s" href="/nasazliq?q=' + encodeURIComponent(x.tag) + '">Tarixçə</a></div></div>';

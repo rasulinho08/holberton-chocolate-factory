@@ -114,7 +114,7 @@
   <div class="ks-hero-l">
     <span class="ks-hero-tag"><span class="ping-dot"></span> KakaoOS · ağıllı şokolad zavodu</span>
     <h1>Xoş gəldiniz, {{ current_user.ad.split(' ')[0] }} 👋</h1>
-    <p>{{ rol_adi|default(current_user.vezife_kodu) }} · Briqada {{ current_user.briqada|upper }}. Zavodun hər qurğusu, növbəsi və ehtiyat hissəsi bir yerdə — AI ilə.</p>
+    <p>{{ rol_adi|default(current_user.vezife_kodu) }} · {{ 'Gündüz növbəsi' if current_user.briqada == 'gunduz' else 'Briqada ' ~ (current_user.briqada|upper) }}. Zavodun hər qurğusu, növbəsi və ehtiyat hissəsi bir yerdə — AI ilə.</p>
     <div class="ks-hero-cta">
       <a class="btn lg ks-btn-light" href="/tv">📺 Canlı rəqəmsal əkiz</a>
       <button type="button" class="btn lg ks-btn-ghost" data-ai-fault="ses">🎙 Səslə nasazlıq bildir</button>

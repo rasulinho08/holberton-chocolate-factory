@@ -142,10 +142,10 @@
         <div class="legend"><span class="l1">Normal işləyir</span><span class="l2">Açıq nasazlıq</span><span class="l3">Dayanma — axın kəsilib</span></div>
       </div>
       <div class="kpis">
-        <div class="card kpi"><div class="l">Bu gün istehsal</div><div class="v car" id="k-today">—</div><div class="s">kq · təhvil qeydlərindən</div></div>
+        <div class="card kpi"><div class="l">Bugünkü istehsal</div><div class="v car" id="k-today">—</div><div class="s">kq · təhvil qeydlərindən</div></div>
         <div class="card kpi"><div class="l">Son 7 gün</div><div class="v" id="k-7d">—</div><div class="s">kq şokolad</div></div>
         <div class="card kpi"><div class="l">Açıq nasazlıq</div><div class="v warn" id="k-open">—</div><div class="s" id="k-open-s">&nbsp;</div></div>
-        <div class="card kpi"><div class="l">Dayanma (24s)</div><div class="v bad" id="k-down">—</div><div class="s">dəqiqə</div></div>
+        <div class="card kpi"><div class="l">Dayanma (24 saat)</div><div class="v bad" id="k-down">—</div><div class="s">dəqiqə</div></div>
         <div class="card kpi"><div class="l">Növbədə heyət</div><div class="v ok" id="k-staff">—</div><div class="s" id="k-staff-s">&nbsp;</div></div>
       </div>
     </section>
@@ -165,7 +165,7 @@
         </div>
       </div>
       <div class="card">
-        <h2>🔮 AI proqnoz · növbəti nasazlıq</h2>
+        <h2>🔮 AI proqnozu · növbəti nasazlıq</h2>
         <div id="pred"></div>
       </div>
       <div class="card alerts">
@@ -301,7 +301,7 @@
       return '<div class="pred-it"><div class="t"><code>' + esc(x.tag) + "</code>" + esc(x.ad) + '</div><div class="risk" style="color:' + rc + '">' + x.risk + '%</div>' +
         '<div class="bar"><i style="width:' + x.risk + '%"></i></div>' +
         '<div class="m">Növbəti nasazlıq: <b>' + g + "</b> · MTBF " + x.mtbf_gun + " gün · " + esc(x.tipik_nasazliq) +
-        (x.ehtiyat_hazir === false ? ' · <span style="color:#f87171">ehtiyat hissə yoxdur</span>' : x.ehtiyat_hazir ? " · ehtiyat hissə hazırdır ✓" : "") + "</div></div>";
+        (x.ehtiyat_hazir === false ? ' · <span style="color:#f87171">ehtiyat hissəsi yoxdur</span>' : x.ehtiyat_hazir ? " · ehtiyat hissəsi hazırdır ✓" : "") + "</div></div>";
     }).join("") || '<div class="m" style="color:var(--mut)">Tarixçə kifayət deyil</div>';
 
     $("alerts").innerHTML = (d.alerts || []).map(function (a) {

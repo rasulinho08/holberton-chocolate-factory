@@ -1,26 +1,26 @@
-# Qeyd: Bu fayldaki butun ad ve soyadlar uydurmadir (test meqsedli yaradilib). Parollar CSV-de saxlanmir.
+# Qeyd: Bu fayldakı bütün ad və soyadlar uydurmadır (test məqsədli yaradılıb). Parollar CSV-də saxlanmır.
 login,ad,vezife_kodu,briqada
-bas_muh1,Rauf Hesenov,BAS_MUH,gunduz
-nov_reis_a,Elvin Memmedov,NOV_REIS,A
-nov_reis_b,Kamran Eliyev,NOV_REIS,B
+bas_muh1,Rauf Həsənov,BAS_MUH,gunduz
+nov_reis_a,Elvin Məmmədov,NOV_REIS,A
+nov_reis_b,Kamran Əliyev,NOV_REIS,B
 nov_reis_c,Natiq Quliyev,NOV_REIS,C
-nov_reis_d,Rashad Kerimov,NOV_REIS,D
-nov_reis_e,Farid Huseynov,NOV_REIS,E
-oper_a1,Tural Kerimov,OPER,A
-oper_a2,Aysel Huseynova,OPER,A
-oper_b1,Murad Ceferov,OPER,B
+nov_reis_d,Rəşad Kərimov,NOV_REIS,D
+nov_reis_e,Fərid Hüseynov,NOV_REIS,E
+oper_a1,Tural Kərimov,OPER,A
+oper_a2,Aysel Hüseynova,OPER,A
+oper_b1,Murad Cəfərov,OPER,B
 oper_b2,Nigar Abdullayeva,OPER,B
 oper_c1,Orxan Babayev,OPER,C
-oper_c2,Lale Sadiqova,OPER,C
-oper_d1,Vusal Ismayilov,OPER,D
-oper_e1,Ramin Veliyev,OPER,E
-elektrik_a,Samir Tagiyev,ELEKTRIK,A
-elektrik_b,Farid Suleymanov,ELEKTRIK,B
-avtomat_a,Emin Rustemov,AVTOMAT,A
+oper_c2,Lalə Sadıqova,OPER,C
+oper_d1,Vüsal İsmayılov,OPER,D
+oper_e1,Ramin Vəliyev,OPER,E
+elektrik_a,Samir Tağıyev,ELEKTRIK,A
+elektrik_b,Fərid Süleymanov,ELEKTRIK,B
+avtomat_a,Emin Rüstəmov,AVTOMAT,A
 avtomat_b,Zaur Mehdiyev,AVTOMAT,B
-mexanik_a,Cavid Aliyev,MEXANIK,A
-mexanik_b,Ilkin Novruzov,MEXANIK,B
-mexanik_c,Togrul Qasimov,MEXANIK,C
-anbardar1,Sevda Mirzeyeva,ANBARDAR,gunduz
-laborant1,Gunel Abbasova,LABORANT,gunduz
-admin1,Yusif Aliyev,ADMIN,gunduz
+mexanik_a,Cavid Əliyev,MEXANIK,A
+mexanik_b,İlkin Novruzov,MEXANIK,B
+mexanik_c,Toğrul Qasımov,MEXANIK,C
+anbardar1,Sevda Mirzəyeva,ANBARDAR,gunduz
+laborant1,Günel Abbasova,LABORANT,gunduz
+admin1,Yusif Əliyev,ADMIN,gunduz
