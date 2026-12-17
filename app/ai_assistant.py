@@ -500,6 +500,69 @@ def api_executive_summary():
     return jsonify({"success": True, "message": "AI xülasəsi hazırdır.", "data": summary})
 
 
+# --------------------------------------------------------------------------- #
+# Hazır cavablar (FAQ): AI çağırılmır, cavablar sabitdir və ya bazadan oxunur
+# --------------------------------------------------------------------------- #
+
+def _norm(s: str) -> str:
+    s = (s or "").lower()
+    for x, y in (("ə", "e"), ("ı", "i"), ("ö", "o"), ("ü", "u"), ("ş", "s"), ("ç", "c"), ("ğ", "g"), ("i̇", "i")):
+        s = s.replace(x, y)
+    return s
+
+
+HAZIR_CAVABLAR = [
+    {"acar": ("salam", "hello", "sabahin", "axsamin"),
+     "cavab": "Salam! 👋 Mən **KakaoOS köməkçisiyəm**. Nasazlıq, anbar, növbə, istehsal və zavodun vəziyyəti barədə soruşa bilərsən. Aşağıdakı düymələrdən birini seç 👇",
+     "linkler": []},
+    {"acar": ("ne ede bilersen", "kimsen", "komek", "help", "nece isleyir", "imkan"),
+     "cavab": "Bunları edə bilirəm:\n• **Ümumi vəziyyət**: zavodun sağlamlıq skoru və xülasə\n• **Nasazlıqlar**: açıq və kritik nasazlıqlar\n• **Anbar**: minimumdan aşağı hissələr\n• **Zonalar**: ən çox dayanan zonalar\n• **İstehsal**: son 7 günün şokolad istehsalı\n• Qurğu kodu yaz (məs. `Z05-KON-01`), pasportunu göstərim",
+     "linkler": []},
+    {"acar": ("nece bildir", "nasazliq bildir", "nasazliq yaz", "nasazliq ac", "yeni nasazliq", "sesle", "fotoyla"),
+     "cavab": "Nasazlığı 3 yolla bildirə bilərsən:\n• **🎙 Səslə**: “Səslə bildir” düyməsinə bas və danış, forma özü dolur\n• **📷 Fotoyla**: qurğunun şəklini çək\n• **Forma**: qurğunu, komponenti və nasazlıq növünü seç\nBildiriş avtomatik olaraq lazımi ixtisasa (mexanik, elektrik, avtomatika) gedir.",
+     "linkler": [{"label": "Nasazlıq bildir", "url": "/nasazliq/yeni"}]},
+    {"acar": ("tv", "canli", "reqemsal ekiz", "ekiz", "sex ekran"),
+     "cavab": "**Canlı TV / Rəqəmsal əkiz**: istehsal xəttini canlı göstərir. Dayanan zona qırmızı yanır, axın kəsilir və səsli elan verilir. Sexdəki böyük ekran üçündür.\n• `F`: tam ekran\n• `S`: səs",
+     "linkler": [{"label": "Canlı TV-ni aç", "url": "/tv"}]},
+    {"acar": ("proqnoz", "novbeti nasazliq", "mtbf", "risk"),
+     "cavab": "**AI proqnozu** hər qurğunun nasazlıq tarixçəsindən orta interval (MTBF) hesablayır və növbəti nasazlığa nə qədər vaxt qaldığını, 7 gün ərzində ehtimalı və ehtiyat hissənin anbarda olub-olmadığını göstərir. İdarə panelində və Canlı TV-də görünür.",
+     "linkler": [{"label": "İdarə paneli", "url": "/idare"}]},
+    {"acar": ("tehvil", "novbe nece", "novbe qebul", "novbe ver"),
+     "cavab": "**Növbə axını:**\n1. Növbə rəisi növbəni açır\n2. Operatorlar postu qəbul edib çeklisti doldurur\n3. Növbə sonunda rəis təhvil formasını doldurur: istehsal, dayanma, yarımçıq işlər\n4. Növbəti briqada təhvili qəbul edir",
+     "linkler": [{"label": "Növbə ekranı", "url": "/novbe"}]},
+    {"acar": ("cekl", "checklist"),
+     "cavab": "**Çeklist**: operator postu qəbul edərkən hər bəndə “Hə / Yox” cavabı verir. “Yox” cavabı mənfi sayılır və növbə rəisinə qeyd kimi düşür. Bütün cavablar Çeklist monitorinqində görünür.",
+     "linkler": [{"label": "Çeklist monitorinqi", "url": "/monitor/checklist"}]},
+    {"acar": ("hesabat", "pdf", "report"),
+     "cavab": "**Avto hesabat** bir kliklə zavodun vəziyyəti, nasazlıqlar, anbar və istehsal üzrə PDF-ə hazır hesabat yaradır.",
+     "linkler": [{"label": "Avto PDF hesabat", "url": "/hesabat/avto"}]},
+    {"acar": ("parol", "sifre", "giris", "login"),
+     "cavab": "Parolu unutmusansa, **administratora** müraciət et: o, istifadəçilər səhifəsindən parolu sıfırlaya bilər.",
+     "linkler": []},
+    {"acar": ("tesekkur", "sag ol", "sagol", "thanks", "ela", "super"),
+     "cavab": "Dəyməz! 🍫 Başqa sualın olsa, buradayam.",
+     "linkler": []},
+]
+
+FAQ_TEKLIFLER = [
+    "Ümumi vəziyyət və xülasə",
+    "Kritik nasazlıqlar hansılardır?",
+    "Aşağı anbar qalıqları",
+    "Nasazlığı necə bildirim?",
+    "Canlı TV nədir?",
+    "Son 7 günün şokolad istehsalı",
+]
+
+
+def _hazir_cavab(message: str) -> dict[str, Any] | None:
+    n = " " + _norm(message) + " "
+    for c in HAZIR_CAVABLAR:
+        if any(a in n for a in c["acar"]):
+            return {"reply": c["cavab"], "quick_links": c["linkler"],
+                    "suggested_questions": FAQ_TEKLIFLER, "mode": "faq"}
+    return None
+
+
 @bp.post("/api/ai/chat")
 @login_required
 def api_chat():
@@ -516,8 +579,8 @@ def api_chat():
     conn.row_factory = sqlite3.Row
     try:
         data = _snapshot(conn, role, user_id)
-        local_res = _answer_local_chat(conn, msg, data, role)
-        final_res = _try_llm_chat(msg, data, local_res)
+        # AI istifadə olunmur: əvvəl hazır cavablar, sonra bazadan oxunan cavablar
+        final_res = _hazir_cavab(msg) or _answer_local_chat(conn, msg, data, role)
     finally:
         conn.close()
 

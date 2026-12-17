@@ -54,6 +54,18 @@
     if (statPending) statPending.textContent = pendingCount;
   }
 
+  function briqadaAd(b) {
+    if (!b) return "–";
+    return b === "gunduz" ? "Gündüz" : "Briqada " + String(b).toUpperCase();
+  }
+
+  // "2026-12-17T03:29:10+04:00" → "17.12 · 03:29"
+  function vaxt(t) {
+    if (!t) return "–";
+    const m = String(t).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    return m ? `${m[3]}.${m[2]} · ${m[4]}:${m[5]}` : String(t);
+  }
+
   function statusChip(s) {
     const map = {
       qebulda: ["Qəbuldə", "c-o"],
@@ -71,10 +83,10 @@
       ...shifts.map((s) => {
         const tr = el("tr", null,
           el("td", null, String(s.id)),
-          el("td", null, el("b", null, s.briqada)),
-          el("td", null, s.baslama ? s.baslama.substring(0, 16) : "–"),
-          el("td", null, s.bitme ? s.bitme.substring(0, 16) : "–"),
-          el("td", null, statusChip(s)),
+          el("td", null, el("b", null, briqadaAd(s.brigade))),
+          el("td", null, vaxt(s.started_at)),
+          el("td", null, vaxt(s.ended_at)),
+          el("td", null, statusChip(s.status)),
           el("td", null, `${qisaAd(s.supervisor_name || "")} (${s.supervisor_login || "–"})`),
           el("td", null, actionButtons(s))
         );

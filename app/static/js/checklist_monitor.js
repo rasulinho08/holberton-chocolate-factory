@@ -55,17 +55,23 @@
     if (statComplete) statComplete.textContent = total - negativeCount;
   }
 
+  function vaxt(t) {
+    if (!t) return "–";
+    const m = String(t).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    return m ? `${m[3]}.${m[2]} · ${m[4]}:${m[5]}` : String(t);
+  }
+
   function renderTable(items) {
     const body = document.getElementById("checklist-table-body");
     body.replaceChildren(
       ...items.map((i) => {
         const tr = el("tr", null,
           el("td", null, String(i.id)),
-          el("td", null, el("b", null, i.post_kodu)),
-          el("td", null, i.bend),
+          el("td", null, el("b", null, i.post_code || "–"), el("div", { class: "sm mut" }, i.post_name || "")),
+          el("td", { style: "max-width:420px" }, i.item_text || "–"),
           el("td", null, i.is_negative ? chip("Mənfi", "c-o") : chip("Müsbət", "c-ok")),
-          el("td", null, `${qisaAd(i.user_name || "")}`),
-          el("td", null, i.timestamp ? i.timestamp.substring(0, 16) : "–"),
+          el("td", null, i.operator_name ? qisaAd(i.operator_name) : "–"),
+          el("td", null, vaxt(i.timestamp)),
           el("td", null, i.action || "–"),
           el("td", null, actionButtons(i))
         );

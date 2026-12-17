@@ -17,8 +17,8 @@
     "Ümumi vəziyyət və xülasə",
     "Kritik nasazlıqlar hansılardır?",
     "Aşağı anbar qalıqları",
-    "Ən çox dayanan zonalar",
-    "Son 7 günün şokolad istehsalı",
+    "Nasazlığı necə bildirim?",
+    "Canlı TV nədir?",
     "Cari növbədə kimlər var?"
   ];
 
@@ -84,7 +84,7 @@
   function renderChips(list) {
     if (!chipsWrap) return;
     chipsWrap.innerHTML = "";
-    (list || QUICK_PROMPTS).slice(0, 4).forEach(function (q) {
+    (list || QUICK_PROMPTS).slice(0, 6).forEach(function (q) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "ai-chip";
@@ -125,7 +125,7 @@
         appendMessage("bot", escapeHtml((json.error && json.error.message) || "Sorğu icra olunmadı."));
       } else {
         var d = json.data || {};
-        var modeAd = { gemini: "Gemini", anthropic: "Claude", openai: "OpenAI", groq: "Groq" }[d.mode] || "Lokal SQL";
+        var modeAd = { faq: "Hazır cavab", "local-sql": "Canlı baza" }[d.mode] || "KakaoOS";
         var m = appendMessage("bot", formatReply(d.reply || "Cavab tapılmadı.") +
           '<div class="ai-mode-badge">✦ ' + escapeHtml(modeAd) + '</div>', d.quick_links || []);
         if (sesliSual) danis(d.reply || "");
@@ -148,7 +148,7 @@
       if (bodyEl.children.length === 0) {
         appendMessage(
           "bot",
-          "Salam! Mən **Zavod AI Köməkçisiyəm**. Canlı bazaya bağlıyam — nasazlıqlar, anbar qalığı, zonalar, növbə və ya istehsalat barədə istədiyini soruş (məs. `Z05-KON-01` haqqında).",
+          "Salam! 👋 Mən **KakaoOS köməkçisiyəm**. Aşağıdakı düymələrdən birini seç və ya sualını yaz (məs. `Z05-KON-01`).",
           [{ label: "Avto PDF Hesabat", url: "/hesabat/avto" }]
         );
         renderChips(QUICK_PROMPTS);
