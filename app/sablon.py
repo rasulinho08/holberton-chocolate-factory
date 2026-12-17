@@ -61,8 +61,8 @@ BENDLER = {
     "shift_monitor": ("Növbə monitorinqi", "/monitor/shifts", "/monitor/shifts"),
     "checklist_monitor": ("Çeklist monitorinqi", "/monitor/checklist", "/monitor/checklist"),
     "production_stats": ("İstehsalat statistikası", "/monitor/production", "/monitor/production"),
-    "fault_analytics": ("Nasazlıq analitiqası", "/monitor/faults", "/monitor/faults"),
-    "stock_analytics": ("Anbar analitiqası", "/monitor/stock", "/monitor/stock"),
+    "fault_analytics": ("Nasazlıq analitikası", "/monitor/faults", "/monitor/faults"),
+    "stock_analytics": ("Anbar analitikası", "/monitor/stock", "/monitor/stock"),
     "alert_center": ("Xəbərdarlıq mərkəzi", "/monitor/alerts", "/monitor/alerts"),
 }
 

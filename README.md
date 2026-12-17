@@ -1122,7 +1122,7 @@ Yalnız `BAS_MUH` rolu `/monitor/*` səhifələrinə və `/api/directory/*`, `/a
 | Növbə monitorinqi | `/monitor/shifts` | Bütün briqadaların növbələri, detallar, təhvil, istehsal, dayanma |
 | Çeklist monitorinqi | `/monitor/checklist` | Bütün postların çeklist cavabları, mənfi cavablar, tədbirlər |
 | İstehsalat statistikası | `/monitor/production` | Günlük, həftəlik, aylıq istehsal, briqada üzrə müqayisə |
-| Nasazlıq analitiqası | `/monitor/faults` | Qurğular üzrə nasazlıq sayı, kritiklik, təkrarlanma, MTTR |
+| Nasazlıq analitikası | `/monitor/faults` | Qurğular üzrə nasazlıq sayı, kritiklik, təkrarlanma, MTTR |
 | Anbar analitika | `/monitor/stock` | Minimumdan aşağı hissələr, ən çox istifadə olunan, mexaric tarixi |
 | Xəbərdarlıq mərkəzi | `/monitor/alerts` | F2 qaydalarından xəbərdarlıqlar (təkrarlanan nasazlıq, aşağı qalığ, gecikən təhvil) |
 

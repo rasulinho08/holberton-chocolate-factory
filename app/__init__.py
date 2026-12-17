@@ -162,17 +162,17 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.register_blueprint(checklist_monitor_bp)
 
-    # BAS_MUH: istehsalat analitiqası (/api/production/stats)
+    # BAS_MUH: istehsalat analitikası (/api/production/stats)
     from .production_stats import bp as production_stats_bp
 
     app.register_blueprint(production_stats_bp)
 
-    # BAS_MUH: nasazlıq və qurğu analitiqası (/api/faults/analytics)
+    # BAS_MUH: nasazlıq və qurğu analitikası (/api/faults/analytics)
     from .fault_analytics import bp as fault_analytics_bp
 
     app.register_blueprint(fault_analytics_bp)
 
-    # BAS_MUH: anbar analitiqası (/api/stock/analytics)
+    # BAS_MUH: anbar analitikası (/api/stock/analytics)
     from .stock_analytics import bp as stock_analytics_bp
 
     app.register_blueprint(stock_analytics_bp)

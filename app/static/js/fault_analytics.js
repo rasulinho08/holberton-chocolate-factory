@@ -1,4 +1,4 @@
-/* BAS_MUH · Nasazlıq və qurğu analitiqası JS (read-only).
+/* BAS_MUH · Nasazlıq və qurğu analitikası JS (read-only).
  * Məlumatı /api/faults/analytics endpointindən yükləyir.
  */
 (function () {
